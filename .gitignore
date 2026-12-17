@@ -1,0 +1,6 @@
+-e .venv/
+-e __pycache__/
+-e debug/
+-e frontend/node_modules
+.env
+*.log
