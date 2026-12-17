@@ -1,0 +1,8 @@
+{
+  "name": "bpk-schedule-api",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@libsql/client": "^0.14.0"
+  }
+}
