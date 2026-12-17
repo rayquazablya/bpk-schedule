@@ -168,7 +168,7 @@ export default function App() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch("/schedule-data.json")
+    fetch(`${import.meta.env.BASE_URL}schedule-data.json`)
       .then((r) => {
         if (!r.ok) throw new Error("Не удалось загрузить расписание");
         return r.json();
