@@ -3,5 +3,5 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/bpk-app-server/",
+  base: "/bpk-schedule/",
 });
