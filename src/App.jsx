@@ -443,7 +443,10 @@ export default function App() {
           <div className="fade-in">
             <header className="header">
               <div>
-                <h1>Расписание</h1>
+                <div class="logo-head">
+                  <img src="/icon-512-without-background" alt="БПК" />
+                    <h1>Расписание</h1>
+                  </div>
                 <p className="subtitle">
                   {profile.role === "student" ? "Группа" : "Преподаватель"} ·{" "}
                   <span className="target-name">{profile.target}</span>
