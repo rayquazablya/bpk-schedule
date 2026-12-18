@@ -698,6 +698,17 @@ export default function App() {
                   </p>
                 </div>
               </div>
+
+              <div className="divider" />
+
+              <div className="info-row">
+                <div>
+                  <p className="muted-sm">
+                    Release v1.0.0
+                  </p>
+                </div>
+              </div>
+              
             </div>
           </section>
         )}
