@@ -618,17 +618,26 @@ export default function App() {
 
               <div className="divider" />
 
-              <div className="info-row">
-                <div>
-                  <h3>Скачать на телефон</h3>
-                  <p className="muted-sm">
-                    Android и iPhone (PWA) — установка появится на следующем этапе
-                  </p>
-                </div>
-                <button className="ghost-btn" disabled>
-                  Скоро
+              <div className="setting-row">
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={handleInstallApp}
+                  disabled={isInstalled}
+                >
+                  {isInstalled ? "Уже на главном экране" : "Добавить на главный экран"}
                 </button>
+              
+                {showIosGuide && !isInstalled && (
+                  <p className="install-hint">
+                    В Safari на iPhone: нажмите кнопку <b>«Поделиться»</b> внизу экрана →{" "}
+                    <b>«На экран „Домой“»</b>.
+                    <br />
+                    В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на гл. экран»</b>.
+                  </p>
+                )}
               </div>
+
 
               <div className="divider" />
 
