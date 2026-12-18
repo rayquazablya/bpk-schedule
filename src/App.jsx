@@ -151,7 +151,9 @@ export default function App() {
   const [glass, setGlass] = useState(() => loadGlass());
   const [tab, setTab] = useState("schedule"); // 'schedule' | 'settings'
   const [loading, setLoading] = useState(true);
-  const [data, setData] = useState(null);
+  const [meta, setMeta] = useState(null);
+  const [scheduleByDate, setScheduleByDate] = useState({});
+  const [scheduleLoading, setScheduleLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [profile, setProfile] = useState(() => loadProfile());
@@ -208,9 +210,9 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
 
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute("content", theme === "dark" ? "#0f1115" : "#f5f7fa");
+    const metaTag = document.querySelector('meta[name="theme-color"]');
+    if (metaTag) {
+      metaTag.setAttribute("content", theme === "dark" ? "#0f1115" : "#f5f7fa");
     }
   }, [theme]);
 
@@ -219,19 +221,22 @@ export default function App() {
     localStorage.setItem(GLASS_KEY, String(glass));
   }, [glass]);
 
+  // 1. Загружаем списки групп, преподавателей и доступных дат
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetch(`${import.meta.env.BASE_URL}schedule-data.json`)
+    setError("");
+    fetch(`${API_BASE}/api/meta`)
       .then((r) => {
         if (!r.ok) throw new Error("Не удалось загрузить расписание");
         return r.json();
       })
       .then((json) => {
         if (!active) return;
-        setData(json);
-        if (!json.dates.includes(todayISO) && json.dates.length > 0) {
-          const latest = json.dates[json.dates.length - 1];
+        setMeta(json);
+        const dates = json.dates || [];
+        if (dates.length > 0 && !dates.includes(todayISO)) {
+          const latest = dates[dates.length - 1];
           setWeekStart(getMonday(latest));
           setActiveDate(latest);
         }
@@ -243,12 +248,53 @@ export default function App() {
     };
   }, [todayISO]);
 
+  // 2. Загружаем расписание выбранной группы / преподавателя из Turso API
+  useEffect(() => {
+    if (!profile?.target) {
+      setScheduleByDate({});
+      return;
+    }
+
+    let active = true;
+    setScheduleLoading(true);
+    setError("");
+
+    const params = new URLSearchParams({
+      role: profile.role,
+      target: profile.target,
+    });
+
+    fetch(`${API_BASE}/api/schedule?${params.toString()}`)
+      .then((r) => {
+        if (!r.ok) throw new Error("Не удалось загрузить расписание");
+        return r.json();
+      })
+      .then((json) => {
+        if (!active) return;
+        const map = json.schedules || {};
+        setScheduleByDate(map);
+        const dates = Object.keys(map).sort();
+        if (dates.length > 0 && !map[activeDate]) {
+          const preferred = map[todayISO] ? todayISO : dates[dates.length - 1];
+          setWeekStart(getMonday(preferred));
+          setActiveDate(preferred);
+        }
+      })
+      .catch((e) => active && setError(e.message))
+      .finally(() => active && setScheduleLoading(false));
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.role, profile?.target]);
+
   const draftOptions = useMemo(() => {
-    if (!data) return [];
-    const list = draftRole === "student" ? data.groups : data.teachers || [];
+    if (!meta) return [];
+    const list = draftRole === "student" ? meta.groups || [] : meta.teachers || [];
     const q = draftSearch.trim().toLowerCase();
     return q ? list.filter((item) => item.toLowerCase().includes(q)) : list;
-  }, [data, draftRole, draftSearch]);
+  }, [meta, draftRole, draftSearch]);
 
   const handleRoleSwitch = (role) => {
     setDraftRole(role);
@@ -270,53 +316,6 @@ export default function App() {
     setDraftSearch("");
     setProfile(null);
   };
-
-  const scheduleByDate = useMemo(() => {
-    const map = {};
-    if (!data || !profile) return map;
-
-    if (profile.role === "student") {
-      for (const item of data.schedules) {
-        if (item.group === profile.target) map[item.date] = item;
-      }
-      return map;
-    }
-
-    for (const item of data.schedules) {
-      for (const lesson of item.lessons) {
-        if ((lesson.teachers || []).includes(profile.target)) {
-          if (!map[item.date]) {
-            map[item.date] = {
-              date: item.date,
-              is_changed: false,
-              has_conflict: false,
-              changed_at: null,
-              notes: [],
-              lessons: [],
-            };
-          }
-          map[item.date].lessons.push({
-            ...lesson,
-            group: item.group,
-            building: item.building,
-          });
-          if (item.is_changed) {
-            map[item.date].is_changed = true;
-            map[item.date].changed_at = item.changed_at;
-          }
-        }
-      }
-    }
-
-    for (const entry of Object.values(map)) {
-      entry.lessons.sort((a, b) => {
-        const pa = a.pairs?.length ? Math.min(...a.pairs) : 99;
-        const pb = b.pairs?.length ? Math.min(...b.pairs) : 99;
-        return pa - pb;
-      });
-    }
-    return map;
-  }, [data, profile]);
 
   const weekDays = useMemo(
     () =>
@@ -443,10 +442,10 @@ export default function App() {
           <div className="fade-in">
             <header className="header">
               <div>
-                <div class="logo-head">
+                <div className="logo-head">
                   <img src="/icon-512-without-background.png" alt="БПК" />
-                    <h1>Расписание</h1>
-                  </div>
+                  <h1>Расписание</h1>
+                </div>
                 <p className="subtitle">
                   {profile.role === "student" ? "Группа" : "Преподаватель"} ·{" "}
                   <span className="target-name">{profile.target}</span>
@@ -507,7 +506,20 @@ export default function App() {
             </section>
 
             <main key={activeDate} className={`schedule-area anim-slide-${slideDir}`}>
-              {!currentDay ? (
+              {scheduleLoading ? (
+                <div className="lessons">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="surface lesson-card sk-card">
+                      <div className="skeleton sk-pair" />
+                      <div className="sk-lines">
+                        <div className="skeleton sk-line w-70" />
+                        <div className="skeleton sk-line w-45" />
+                        <div className="skeleton sk-line w-30" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : !currentDay ? (
                 <div className="surface card empty">
                   На <strong>{activeDate}</strong> расписания пока нет.
                 </div>
