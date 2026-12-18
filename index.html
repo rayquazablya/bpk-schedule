@@ -46,6 +46,14 @@
         "inLanguage": "ru"
       }
     </script>
+    <script>
+      try {
+        const t = localStorage.getItem("bpk_theme");
+        if (t === "dark" || t === "light") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
