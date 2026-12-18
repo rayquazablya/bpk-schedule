@@ -538,6 +538,10 @@ textarea {
   cursor: not-allowed;
 }
 
+.setting-row .primary-btn {
+    margin: 0;
+}
+
 /* ---------- Настройки ---------- */
 .stack {
   display: flex;
