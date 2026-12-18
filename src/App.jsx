@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 
 const API_BASE = "https://bpk-app.vercel.app";
+const SHOW_TEST_TOAST_BTN = true;
 const PROFILE_KEY = "bpk_user_profile";
 const THEME_KEY = "bpk_theme";
 const GLASS_KEY = "bpk_glass";
+const SEEN_NOTIFS_KEY = "bpk_seen_notifs";
+const SEEN_TOASTS_KEY = "bpk_seen_toasts";
 const DAY_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 const MONTHS_RU = [
   "янв", "фев", "мар", "апр", "мая", "июн",
@@ -40,6 +43,13 @@ function formatShort(dateObj) {
   return `${dateObj.getUTCDate()} ${MONTHS_RU[dateObj.getUTCMonth()]}`;
 }
 
+function formatISODateShort(dateStr) {
+  if (!dateStr) return "";
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return dateStr;
+  return `${d} ${MONTHS_RU[m - 1]}`;
+}
+
 function formatPairBadge(lesson) {
   if (lesson.pairs && lesson.pairs.length > 0) {
     const p = lesson.pairs;
@@ -70,6 +80,23 @@ function loadProfile() {
   }
 }
 
+function loadStringArray(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveStringArray(key, arr) {
+  try {
+    localStorage.setItem(key, JSON.stringify(arr.slice(-100)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function loadTheme() {
   const saved = localStorage.getItem(THEME_KEY);
   if (saved === "light" || saved === "dark") return saved;
@@ -93,6 +120,34 @@ const IconSettings = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="3" />
     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+  </svg>
+);
+
+const IconBell = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+  </svg>
+);
+
+const IconAlert = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" y1="8" x2="12" y2="12" />
+    <line x1="12" y1="16" x2="12.01" y2="16" />
+  </svg>
+);
+
+const IconSpark = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+  </svg>
+);
+
+const IconClose = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
   </svg>
 );
 
@@ -168,6 +223,28 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
+
+  // Единая растягивающаяся панель уведомлений и новостей
+  const [appNews, setAppNews] = useState([]);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [dragProgress, setDragProgress] = useState(null); // null когда не тянем, иначе 0..1
+  const dragStartRef = useRef({
+    y: 0,
+    lastY: 0,
+    t: 0,
+    active: false,
+    pending: false,
+    mode: "open",
+    startedAtBottom: false,
+  });
+  const barRef = useRef(null);
+  const barScrollRef = useRef(null);
+  const daySwipeRef = useRef(null);
+
+  const [seenNotifs, setSeenNotifs] = useState(() => loadStringArray(SEEN_NOTIFS_KEY));
+  const [activeToast, setActiveToast] = useState(null);
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     const standalone =
@@ -248,7 +325,21 @@ export default function App() {
     };
   }, [todayISO]);
 
-  // 2. Загружаем расписание выбранной группы / преподавателя из Turso API
+  // 2. Загружаем новости приложения из public/news.json
+  useEffect(() => {
+    let active = true;
+    fetch(`${import.meta.env.BASE_URL}news.json`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((json) => {
+        if (active && Array.isArray(json)) setAppNews(json);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // 3. Загружаем расписание выбранной группы / преподавателя из Turso API
   useEffect(() => {
     if (!profile?.target) {
       setScheduleByDate({});
@@ -288,6 +379,397 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.role, profile?.target]);
+
+  // Актуальные уведомления об изменениях расписания для выбранного профиля
+  const scheduleUpdates = useMemo(() => {
+    if (!profile?.target) return [];
+    return Object.values(scheduleByDate)
+      .filter((day) => day && day.is_changed)
+      .sort((a, b) => {
+        const ta = a.changed_at || a.date || "";
+        const tb = b.changed_at || b.date || "";
+        return tb.localeCompare(ta);
+      })
+      .map((day) => {
+        const timeStr = day.changed_at ? ` в ${formatTime(day.changed_at)}` : "";
+        const dateLabel = formatISODateShort(day.date);
+        const count = (day.lessons || []).length;
+        return {
+          id: `sch:${profile.role}:${profile.target}:${day.date}:${day.changed_at || "1"}`,
+          date: day.date,
+          title: `Обновилось расписание на ${dateLabel}`,
+          subtitle: `Изменено${timeStr} · ${count} ${count === 1 ? "пара" : count < 5 ? "пары" : "пар"}`,
+          hasConflict: Boolean(day.has_conflict),
+        };
+      });
+  }, [scheduleByDate, profile?.role, profile?.target]);
+
+  const normalizedNews = useMemo(
+    () =>
+      appNews.map((item, idx) => ({
+        ...item,
+        notifId: `news:${item.id || idx}`,
+      })),
+    [appNews]
+  );
+
+  const allNotifIds = useMemo(
+    () => [
+      ...scheduleUpdates.map((u) => u.id),
+      ...normalizedNews.map((n) => n.notifId),
+    ],
+    [scheduleUpdates, normalizedNews]
+  );
+
+  const unreadCount = useMemo(
+    () => allNotifIds.filter((id) => !seenNotifs.includes(id)).length,
+    [allNotifIds, seenNotifs]
+  );
+
+  const barTitle = useMemo(() => {
+    if (scheduleUpdates.length > 0) {
+      const rest = allNotifIds.length - 1;
+      return rest > 0 ? (
+        <>
+          {scheduleUpdates[0].title}
+          <span className="notif-bar-title-rest"> · и ещё {rest}</span>
+        </>
+      ) : (
+        scheduleUpdates[0].title
+      );
+    }
+    if (normalizedNews.length > 0) {
+      const rest = normalizedNews.length - 1;
+      return rest > 0 ? (
+        <>
+          {normalizedNews[0].title}
+          <span className="notif-bar-title-rest"> · и ещё {rest}</span>
+        </>
+      ) : (
+        normalizedNews[0].title
+      );
+    }
+    return "Потяните вниз для уведомлений";
+  }, [scheduleUpdates, normalizedNews, allNotifIds.length]);
+
+  const dismissToast = () => {
+    setToastVisible(false);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+  };
+
+  const showToast = (toastObj, durationMs = 6200) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setActiveToast(toastObj);
+    setToastVisible(false);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setToastVisible(true));
+    });
+    if (durationMs > 0) {
+      toastTimerRef.current = setTimeout(() => setToastVisible(false), durationMs);
+    }
+  };
+
+  const triggerTestToast = () => {
+    const sampleDate = Object.keys(scheduleByDate).sort().pop() || todayISO;
+    showToast(
+      {
+        id: `test:${Date.now()}`,
+        date: sampleDate,
+        title: `Обновилось расписание на ${formatISODateShort(sampleDate)}`,
+        subtitle: "Тестовое уведомление · Изменено в 20:45 · 4 пары",
+        hasConflict: false,
+      },
+      7000
+    );
+  };
+
+  useEffect(() => {
+    if (!profile || scheduleUpdates.length === 0) return;
+    const latest = scheduleUpdates[0];
+    const seenToasts = loadStringArray(SEEN_TOASTS_KEY);
+    if (seenToasts.includes(latest.id)) return;
+
+    saveStringArray(SEEN_TOASTS_KEY, [...seenToasts, latest.id]);
+    showToast(latest, 6200);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, scheduleUpdates]);
+
+  const markAllSeen = () => {
+    if (allNotifIds.length > 0) {
+      const merged = Array.from(new Set([...seenNotifs, ...allNotifIds]));
+      setSeenNotifs(merged);
+      saveStringArray(SEEN_NOTIFS_KEY, merged);
+    }
+  };
+
+  const openNotifPanel = () => {
+    dismissToast();
+    setNotifOpen(true);
+    setDragProgress(null);
+    markAllSeen();
+  };
+
+  const closeNotifPanel = () => {
+    setNotifOpen(false);
+    setDragProgress(null);
+  };
+
+  const isAtBottom = () => {
+    const scroller = barScrollRef.current;
+    if (!scroller) return true;
+    return scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
+  };
+
+  // ---------- Перетягивание самого блока .notif-bar (мышь) ----------
+  const handleBarPointerDown = (e) => {
+    if (e.pointerType === "touch") return;
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest?.("button, a")) return;
+
+    if (notifOpen) {
+      if (!isAtBottom()) return;
+      dragStartRef.current = {
+        y: e.clientY,
+        lastY: e.clientY,
+        t: Date.now(),
+        active: true,
+        pending: false,
+        mode: "close",
+        startedAtBottom: true,
+      };
+      setDragProgress(1);
+    } else {
+      dragStartRef.current = {
+        y: e.clientY,
+        lastY: e.clientY,
+        t: Date.now(),
+        active: true,
+        pending: false,
+        mode: "open",
+        startedAtBottom: false,
+      };
+      setDragProgress(0);
+    }
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handleBarPointerMove = (e) => {
+    if (e.pointerType === "touch") return;
+    const st = dragStartRef.current;
+    if (!st.active) return;
+    const maxDrag = Math.max(1, window.innerHeight - 56);
+    const delta = e.clientY - st.y;
+    st.lastY = e.clientY;
+
+    if (st.mode === "open") {
+      const adjusted = Math.max(0, delta - 10);
+      setDragProgress(Math.min(1, adjusted / maxDrag));
+    } else {
+      // Мёртвая зона 30 px + более плавный ход (0.85) при закрытии
+      const adjusted = Math.min(0, delta + 30) * 0.85;
+      setDragProgress(Math.max(0, 1 + adjusted / maxDrag));
+    }
+  };
+
+  const handleBarPointerEnd = (e) => {
+    if (e.pointerType === "touch") return;
+    const st = dragStartRef.current;
+    if (!st.active) return;
+    const delta = e.clientY - st.y;
+    const dt = Math.max(1, Date.now() - st.t);
+    const velocity = Math.abs(delta) / dt;
+    st.active = false;
+    st.pending = false;
+
+    if (st.mode === "open") {
+      if (delta >= 90 || (delta >= 35 && velocity > 0.45)) {
+        openNotifPanel();
+      } else {
+        setDragProgress(null);
+      }
+    } else {
+      // Закрывается только если протянуть вверх минимум до середины экрана
+      const closeThreshold = window.innerHeight * 0.5;
+      if (delta <= -closeThreshold) {
+        closeNotifPanel();
+      } else {
+        setDragProgress(null);
+      }
+    }
+  };
+
+  const handleBarPointerCancel = (e) => {
+    if (e.pointerType === "touch") return;
+    dragStartRef.current.active = false;
+    dragStartRef.current.pending = false;
+    setDragProgress(null);
+  };
+
+  // ---------- Перетягивание самого блока .notif-bar (тач, без pointercancel) ----------
+  const openNotifPanelRef = useRef(openNotifPanel);
+  const closeNotifPanelRef = useRef(closeNotifPanel);
+  openNotifPanelRef.current = openNotifPanel;
+  closeNotifPanelRef.current = closeNotifPanel;
+
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      if (e.target.closest?.("button, a")) return;
+      const y = e.touches[0].clientY;
+
+      dragStartRef.current = {
+        y,
+        lastY: y,
+        t: Date.now(),
+        active: false,
+        pending: true,
+        mode: notifOpen ? "close" : "open",
+        startedAtBottom: notifOpen ? isAtBottom() : false,
+      };
+    };
+
+    const onTouchMove = (e) => {
+      const st = dragStartRef.current;
+      if ((!st.pending && !st.active) || e.touches.length !== 1) return;
+      const y = e.touches[0].clientY;
+      const delta = y - st.y;
+      st.lastY = y;
+
+      if (st.pending) {
+        if (st.mode === "open") {
+          if (delta > 8) {
+            st.pending = false;
+            st.active = true;
+          } else if (delta < -8) {
+            st.pending = false;
+            return;
+          } else {
+            return;
+          }
+        } else {
+          // Закрываем только если список долистан до низа (или помещается целиком) и тянут вверх
+          if (delta < -8 && st.startedAtBottom) {
+            st.pending = false;
+            st.active = true;
+          } else if (delta > 8) {
+            st.pending = false;
+            return;
+          } else {
+            return;
+          }
+        }
+      }
+
+      if (e.cancelable) e.preventDefault();
+      const maxDrag = Math.max(1, window.innerHeight - 56);
+
+      if (st.mode === "open") {
+        const adjusted = Math.max(0, delta - 10);
+        setDragProgress(Math.min(1, adjusted / maxDrag));
+      } else {
+        // Мёртвая зона 30 px + более плавный ход (0.85) при закрытии
+        const adjusted = Math.min(0, delta + 30) * 0.85;
+        setDragProgress(Math.max(0, 1 + adjusted / maxDrag));
+      }
+    };
+
+    const onTouchEnd = (e) => {
+      const st = dragStartRef.current;
+      if (!st.active) {
+        st.pending = false;
+        return;
+      }
+      const endY = e.changedTouches?.[0]?.clientY ?? st.lastY;
+      const delta = endY - st.y;
+      const dt = Math.max(1, Date.now() - st.t);
+      const velocity = Math.abs(delta) / dt;
+      st.active = false;
+      st.pending = false;
+
+      if (st.mode === "open") {
+        if (delta >= 90 || (delta >= 35 && velocity > 0.45)) {
+          openNotifPanelRef.current();
+        } else {
+          setDragProgress(null);
+        }
+      } else {
+        // Закрывается только если протянуть вверх минимум до середины экрана
+        const closeThreshold = window.innerHeight * 0.5;
+        if (delta <= -closeThreshold) {
+          closeNotifPanelRef.current();
+        } else {
+          setDragProgress(null);
+        }
+      }
+    };
+
+    const onTouchCancel = () => {
+      dragStartRef.current.active = false;
+      dragStartRef.current.pending = false;
+      setDragProgress(null);
+    };
+
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchCancel, { passive: true });
+
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchCancel);
+    };
+  }, [notifOpen, loading, error, profile]);
+
+  const jumpToDate = (dateIso) => {
+    closeNotifPanel();
+    dismissToast();
+    setTab("schedule");
+    setSlideDir(dateIso > activeDate ? "right" : "left");
+    setWeekStart(getMonday(dateIso));
+    setActiveDate(dateIso);
+  };
+
+  // Прогресс морфинга самого блока .notif-bar (0 = свёрнут, 1 = на весь экран)
+  const isDragging = dragProgress !== null;
+  const p = isDragging ? dragProgress : notifOpen ? 1 : 0;
+
+  const barStyle = isDragging
+    ? {
+        top: `0px`,
+        width: `calc(min(100% - 24px, 480px) + (100% - min(100% - 24px, 480px)) * ${p})`,
+        height: `calc(56px + (100dvh - 56px) * ${p})`,
+        borderRadius: `0px 0px 20px 20px`,
+        transition: "none",
+      }
+    : undefined;
+
+  const summaryOpacity = Math.max(0, 1 - p * 5.5);
+  const contentOpacity = Math.max(0, Math.min(1, (p - 0.16) / 0.6));
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") closeNotifPanel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [notifOpen]);
 
   const draftOptions = useMemo(() => {
     if (!meta) return [];
@@ -342,6 +824,50 @@ export default function App() {
     if (iso === activeDate) return;
     setSlideDir(iso > activeDate ? "right" : "left");
     setActiveDate(iso);
+  };
+
+  // ---------- Свайп влево/вправо для переключения дня недели ----------
+  const stepDay = (dir) => {
+    const [y, m, d] = activeDate.split("-").map(Number);
+    const cur = new Date(Date.UTC(y, m - 1, d));
+    const next = addDays(cur, dir);
+    if (next.getUTCDay() === 0) {
+      next.setUTCDate(next.getUTCDate() + dir);
+    }
+    const nextIso = toISO(next);
+    setSlideDir(dir > 0 ? "right" : "left");
+    setWeekStart(getMonday(nextIso));
+    setActiveDate(nextIso);
+  };
+
+  const handleDaySwipeStart = (e) => {
+    if (notifOpen || e.touches.length !== 1) {
+      daySwipeRef.current = null;
+      return;
+    }
+    daySwipeRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      t: Date.now(),
+    };
+  };
+
+  const handleDaySwipeEnd = (e) => {
+    const st = daySwipeRef.current;
+    daySwipeRef.current = null;
+    if (!st || notifOpen) return;
+
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+
+    const dx = touch.clientX - st.x;
+    const dy = touch.clientY - st.y;
+    const dt = Date.now() - st.t;
+
+    // Срабатывает только на явный горизонтальный свайп, не мешая вертикальному скроллу
+    if (dt < 700 && Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      stepDay(dx < 0 ? 1 : -1);
+    }
   };
 
   if (loading) return <ScheduleSkeleton />;
@@ -437,13 +963,191 @@ export default function App() {
 
   return (
     <>
+      {/* Одноразовое всплывающее уведомление сверху */}
+      {activeToast && (
+        <div
+          className={`notif-toast surface ${toastVisible ? "show" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <div className="notif-toast-body">
+            <p className="notif-toast-title">{activeToast.title}</p>
+            <p className="notif-toast-sub">{activeToast.subtitle}</p>
+          </div>
+          <div className="notif-circle-icon accent" aria-hidden="true">
+            <IconBell />
+          </div>
+          <div className="notif-toast-actions">
+            <button
+              type="button"
+              className="notif-pill-btn"
+              onClick={() => jumpToDate(activeToast.date)}
+            >
+              Открыть
+            </button>
+            <button
+              type="button"
+              className="notif-pill-btn subtle"
+              onClick={dismissToast}
+            >
+              Скрыть
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ЕДИНЫЙ блок .notif-bar, который сам растягивается вниз */}
+      <div
+        ref={barRef}
+        className={`notif-bar surface ${notifOpen ? "expanded" : ""} ${isDragging ? "dragging" : ""}`}
+        style={barStyle}
+        role="region"
+        aria-label="Уведомления и новости"
+        onPointerDown={handleBarPointerDown}
+        onPointerMove={handleBarPointerMove}
+        onPointerUp={handleBarPointerEnd}
+        onPointerCancel={handleBarPointerCancel}
+      >
+        {/* Свёрнутая строка сверху */}
+        <div
+          className="notif-bar-summary"
+          style={{
+            opacity: summaryOpacity,
+            pointerEvents: notifOpen ? "none" : "auto",
+          }}
+        >
+          <span className="notif-bar-icon">
+            <IconBell />
+          </span>
+          <span className="notif-bar-text">{barTitle}</span>
+          {unreadCount > 0 && <span className="notif-unread-dot" />}
+        </div>
+
+        {/* Раскрывающееся содержимое внутри ЭТОГО ЖЕ блока */}
+        <div
+          className="notif-bar-content"
+          ref={barScrollRef}
+          style={{
+            opacity: contentOpacity,
+            pointerEvents: notifOpen ? "auto" : "none",
+          }}
+        >
+          <div className="notif-drawer-inner">
+            <section className="notif-section">
+              <h2 className="notif-section-title">Актуальное</h2>
+              {scheduleUpdates.length === 0 ? (
+                <div className="surface notif-empty">
+                  Пока нет новых изменений в расписании для{" "}
+                  <strong>{profile.target}</strong>.
+                </div>
+              ) : (
+                <div className="notif-list">
+                  {scheduleUpdates.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="surface notif-card"
+                      onClick={() => jumpToDate(item.date)}
+                    >
+                      <div className="notif-card-content">
+                        <div className="notif-card-title-row">
+                          <span className="notif-card-title">{item.title}</span>
+                        </div>
+                        <p className="notif-card-text">
+                          {item.subtitle}
+                          {item.hasConflict ? " · Есть накладка на сайте" : ""}
+                        </p>
+                      </div>
+                      <span
+                        className={`notif-circle-icon ${
+                          item.hasConflict ? "warning" : "accent"
+                        }`}
+                      >
+                        {item.hasConflict ? <IconAlert /> : <IconCalendar />}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="notif-section">
+              <h2 className="notif-section-title">Новости приложения</h2>
+              {normalizedNews.length === 0 ? (
+                <div className="surface notif-empty">Новостей пока нет.</div>
+              ) : (
+                <div className="notif-list">
+                  {normalizedNews.map((item) => (
+                    <article
+                      key={item.notifId}
+                      className={`surface notif-card static ${
+                        item.important ? "important" : ""
+                      }`}
+                    >
+                      <div className="notif-card-content">
+                        {item.date && (
+                          <span className="notif-card-date">
+                            {formatISODateShort(item.date)}
+                          </span>
+                        )}
+                        <div className="notif-card-title-row">
+                          <span className="notif-card-title">{item.title}</span>
+                        </div>
+                        <p className="notif-card-text">{item.text}</p>
+                      </div>
+                      {item.important && (
+                        <span
+                          className={`notif-circle-icon ${
+                            item.important ? "accent" : ""
+                          }`}
+                        >
+                          {item.important ? <IconAlert /> : <IconSpark />}
+                        </span>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+
+        {/* Хвостик для перетягивания — едет по нижнему краю блока */}
+        <span
+          className="notif-bar-handle"
+          style={{ opacity: notifOpen ? 0 : 0.22 }}
+          aria-hidden="true"
+        />
+
+        {/* Плавающая кнопка «Закрыть» внутри растянутого блока */}
+        <button
+          type="button"
+          className="notif-close-btn surface"
+          style={{
+            opacity: p > 0.7 ? (p - 0.7) / 0.3 : 0,
+            pointerEvents: notifOpen ? "auto" : "none",
+          }}
+          onClick={closeNotifPanel}
+        >
+          <IconClose />
+          <span>Закрыть</span>
+        </button>
+      </div>
+
       <div className="app has-footer">
+        {/* Пустое место под фиксированной полоской, чтобы контент не прыгал */}
+        <div className="notif-bar-spacer" aria-hidden="true" />
+
         {tab === "schedule" && (
-          <div className="fade-in">
+          <div
+            className="fade-in"
+            onTouchStart={handleDaySwipeStart}
+            onTouchEnd={handleDaySwipeEnd}
+          >
             <header className="header">
               <div>
                 <div className="logo-head">
-                  <img src="/icon-512-without-background.png" alt="БПК" />
+                  <img src="/icon-512-without-background.png" alt="БПК" loading="lazy" />
                   <h1>Расписание</h1>
                 </div>
                 <p className="subtitle">
@@ -630,7 +1334,7 @@ export default function App() {
                   <span className="switch-thumb" />
                 </button>
               </div>
-
+              
               <div className="divider" />
 
               <div className="info-row">
@@ -658,7 +1362,7 @@ export default function App() {
                 </button>
 
                 {showIosGuide && !isInstalled && (
-                  <p className="install-hint">
+                  <p className="install-hint fade-in">
                     {isInAppBrowser ? (
                       <>
                         Встроенный браузер Telegram не умеет добавлять сайты на рабочий стол.
@@ -669,7 +1373,7 @@ export default function App() {
                       <>
                         В Safari на iPhone: нажмите <b>«Поделиться»</b> внизу экрана →{" "}
                         <b>«На экран „Домой“»</b>.
-                        <br />
+                        <br /><br />
                         В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на гл. экран»</b>.
                       </>
                     )}
@@ -677,11 +1381,35 @@ export default function App() {
                 )}
               </div>
 
+              {SHOW_TEST_TOAST_BTN && (
+                <>
+                  <div className="divider" />
+                  <div className="info-row">
+                    <div>
+                      <h3>Тест уведомления</h3>
+                      <p className="muted-sm">Временная кнопка для проверки вёрстки</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="ghost-btn"
+                      onClick={triggerTestToast}
+                    >
+                      Показать
+                    </button>
+                  </div>
+                </>
+              )}
+
               <div className="divider" />
 
               <div className="info-row">
                 <div>
-                  <h3>Сделано студией <a href="https://ray-code.space/" target="_blank" rel="noopener noreferrer">Ray-Code</a></h3>
+                  <h3>
+                    Сделано студией{" "}
+                    <a href="https://ray-code.space/" target="_blank" rel="noopener noreferrer">
+                      Ray-Code
+                    </a>
+                  </h3>
                   <p className="muted-sm">
                     Сайт не имеет официального отношения к колледжу и сделан энтузиастами. Расписание берётся с официального сайта и может быть неточным.
                   </p>
@@ -694,8 +1422,19 @@ export default function App() {
                 <div>
                   <h3>Нашли ошибку?</h3>
                   <p className="muted-sm">
-                    Обратитесь к разработчику в <a href="https://t.me/rayquazablya" target="_blank" rel="noopener noreferrer">Telegram</a>
+                    Обратитесь к разработчику в{" "}
+                    <a href="https://t.me/rayquazablya" target="_blank" rel="noopener noreferrer">
+                      Telegram
+                    </a>
                   </p>
+                </div>
+              </div>
+
+              <div className="divider" />
+
+              <div className="info-row">
+                <div>
+                  <p className="muted-sm">Release v1.0.0</p>
                 </div>
               </div>
             </div>
