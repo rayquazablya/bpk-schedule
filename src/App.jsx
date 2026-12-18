@@ -444,7 +444,7 @@ export default function App() {
             <header className="header">
               <div>
                 <div class="logo-head">
-                  <img src="/icon-512-without-background" alt="БПК" />
+                  <img src="/icon-512-without-background.png" alt="БПК" />
                     <h1>Расписание</h1>
                   </div>
                 <p className="subtitle">
