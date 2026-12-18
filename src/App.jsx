@@ -96,6 +96,25 @@ const IconSettings = () => (
   </svg>
 );
 
+const isInAppBrowser = useMemo(() => {
+  const ua = navigator.userAgent || "";
+  return (
+    /Telegram|FBAN|FBAV|Instagram|VKClient|Line|MicroMessenger/i.test(ua) ||
+    Boolean(window.TelegramWebviewProxy)
+  );
+}, []);
+
+useEffect(() => {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem(THEME_KEY, theme);
+
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content", theme === "dark" ? "#0f1115" : "#f5f7fa");
+  }
+}, [theme]);
+
+
 function ScheduleSkeleton() {
   return (
     <div className="app has-footer">
@@ -628,10 +647,20 @@ export default function App() {
 
                 {showIosGuide && !isInstalled && (
                   <p className="install-hint">
-                    В Safari на iPhone: нажмите кнопку <b>«Поделиться»</b> внизу экрана →{" "}
-                    <b>«На экран „Домой“»</b>.
-                    <br />
-                    В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на гл. экран»</b>.
+                    {isInAppBrowser ? (
+                      <>
+                        Встроенный браузер Telegram не умеет добавлять сайты на рабочий стол.
+                        Нажмите меню <b>⋮</b> вверху → <b>«Открыть в…»</b> (Chrome или Safari),
+                        и там нажмите «Добавить на главный экран».
+                      </>
+                    ) : (
+                      <>
+                        В Safari на iPhone: нажмите <b>«Поделиться»</b> внизу экрана →{" "}
+                        <b>«На экран „Домой“»</b>.
+                        <br />
+                        В Chrome на Android: меню <b>⋮</b> → <b>«Добавить на гл. экран»</b>.
+                      </>
+                    )}
                   </p>
                 )}
               </div>
