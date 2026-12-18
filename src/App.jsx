@@ -11,6 +11,49 @@ const MONTHS_RU = [
   "июл", "авг", "сен", "окт", "ноя", "дек",
 ];
 
+
+const [installPrompt, setInstallPrompt] = useState(null);
+const [isInstalled, setIsInstalled] = useState(false);
+const [showIosGuide, setShowIosGuide] = useState(false);
+
+useEffect(() => {
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  if (standalone) {
+    setIsInstalled(true);
+    return;
+  }
+
+  const onBeforeInstall = (e) => {
+    e.preventDefault();
+    setInstallPrompt(e);
+  };
+  const onInstalled = () => {
+    setIsInstalled(true);
+    setInstallPrompt(null);
+    setShowIosGuide(false);
+  };
+
+  window.addEventListener("beforeinstallprompt", onBeforeInstall);
+  window.addEventListener("appinstalled", onInstalled);
+  return () => {
+    window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+    window.removeEventListener("appinstalled", onInstalled);
+  };
+}, []);
+
+const handleInstallApp = async () => {
+  if (installPrompt) {
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === "accepted") setInstallPrompt(null);
+    return;
+  }
+  setShowIosGuide((prev) => !prev);
+};
+
+
 function getTodayISO() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
