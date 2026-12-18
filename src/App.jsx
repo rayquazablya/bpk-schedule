@@ -96,25 +96,6 @@ const IconSettings = () => (
   </svg>
 );
 
-const isInAppBrowser = useMemo(() => {
-  const ua = navigator.userAgent || "";
-  return (
-    /Telegram|FBAN|FBAV|Instagram|VKClient|Line|MicroMessenger/i.test(ua) ||
-    Boolean(window.TelegramWebviewProxy)
-  );
-}, []);
-
-useEffect(() => {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem(THEME_KEY, theme);
-
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute("content", theme === "dark" ? "#0f1115" : "#f5f7fa");
-  }
-}, [theme]);
-
-
 function ScheduleSkeleton() {
   return (
     <div className="app has-footer">
@@ -158,6 +139,14 @@ function ScheduleSkeleton() {
 
 export default function App() {
   const todayISO = useMemo(() => getTodayISO(), []);
+  const isInAppBrowser = useMemo(() => {
+    const ua = navigator.userAgent || "";
+    return (
+      /Telegram|FBAN|FBAV|Instagram|VKClient|Line|MicroMessenger/i.test(ua) ||
+      Boolean(window.TelegramWebviewProxy)
+    );
+  }, []);
+
   const [theme, setTheme] = useState(() => loadTheme());
   const [glass, setGlass] = useState(() => loadGlass());
   const [tab, setTab] = useState("schedule"); // 'schedule' | 'settings'
@@ -218,6 +207,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", theme === "dark" ? "#0f1115" : "#f5f7fa");
+    }
   }, [theme]);
 
   useEffect(() => {
