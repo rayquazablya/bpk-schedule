@@ -165,13 +165,13 @@ textarea {
 .logo-head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
 }
 
 .logo-head img {
-    max-height: 30px;
+    max-height: 32px;
     height: auto;
-    width: auto;
+    width: 32px;
 }
 
 .header h1 {
