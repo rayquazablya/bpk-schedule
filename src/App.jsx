@@ -399,6 +399,9 @@ export default function App() {
             }
             value={draftSearch}
             onChange={(e) => setDraftSearch(e.target.value)}
+            onFocus={(e) => {
+              setTimeout(() => e.target.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+            }}
           />
 
           <div className="option-list">
