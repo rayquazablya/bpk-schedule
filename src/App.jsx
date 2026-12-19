@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 
+const TG_BOT_URL = "https://t.me/schedule_bpk_bot";
 const API_BASE = "https://bpk-app.vercel.app";
-const SHOW_TEST_TOAST_BTN = true;
+const SHOW_TEST_TOAST_BTN = false;
 const PROFILE_KEY = "bpk_user_profile";
 const THEME_KEY = "bpk_theme";
 const GLASS_KEY = "bpk_glass";
@@ -13,6 +14,29 @@ const MONTHS_RU = [
   "янв", "фев", "мар", "апр", "мая", "июн",
   "июл", "авг", "сен", "окт", "ноя", "дек",
 ];
+
+function countPairs(lessons = []) {
+  const uniquePairs = new Set();
+  let extra = 0;
+
+  for (const lesson of lessons) {
+    if (Array.isArray(lesson.pairs) && lesson.pairs.length > 0) {
+      for (const p of lesson.pairs) uniquePairs.add(p);
+    } else {
+      extra += 1;
+    }
+  }
+
+  return uniquePairs.size + extra;
+}
+
+function pluralPairs(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return "пара";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "пары";
+  return "пар";
+}
 
 function getTodayISO() {
   const now = new Date();
@@ -105,6 +129,233 @@ function loadTheme() {
 
 function loadGlass() {
   return localStorage.getItem(GLASS_KEY) === "true";
+}
+
+/* ---------- Резиновое затухание как у Apple ---------- */
+function rubberBand(val, min, max, factor = 0.22) {
+  if (val < min) {
+    const diff = min - val;
+    return min - (diff * factor) / (1 + diff * 0.7);
+  }
+  if (val > max) {
+    const diff = val - max;
+    return max + (diff * factor) / (1 + diff * 0.7);
+  }
+  return val;
+}
+
+/* ---------- Хук: Apple-растяжение кнопок за пальцем (для стеклянной темы) ---------- */
+function useGlassButtonStretch(enabled) {
+  useEffect(() => {
+    if (!enabled) return;
+
+    let activeEl = null;
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+
+    const resetEl = (el) => {
+      if (!el) return;
+      el.classList.remove("glass-pressed");
+      el.style.removeProperty("--gx");
+      el.style.removeProperty("--gy");
+      el.style.removeProperty("--gsx");
+      el.style.removeProperty("--gsy");
+      el.style.removeProperty("--px");
+      el.style.removeProperty("--py");
+    };
+
+    const onPointerDown = (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const target = e.target.closest?.("button, .notif-card:not(.static)");
+      if (!target || target.disabled) return;
+      if (
+        target.closest(".segmented, .bottom-nav, .option-list") ||
+        target.classList.contains("switch") ||
+        target.classList.contains("day-btn")
+      ) {
+        return;
+      }
+
+      if (activeEl) resetEl(activeEl);
+      activeEl = target;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      const rect = target.getBoundingClientRect();
+      const px = rect.width ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+      const py = rect.height ? ((e.clientY - rect.top) / rect.height) * 100 : 50;
+      target.style.setProperty("--px", `${Math.max(0, Math.min(100, px))}%`);
+      target.style.setProperty("--py", `${Math.max(0, Math.min(100, py))}%`);
+      target.style.setProperty("--gx", "0px");
+      target.style.setProperty("--gy", "0px");
+      target.style.setProperty("--gsx", "1.04");
+      target.style.setProperty("--gsy", "1.04");
+      target.classList.add("glass-pressed");
+    };
+
+    const onPointerMove = (e) => {
+      if (!activeEl || e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      const tx = 14 * Math.tanh(dx / 65);
+      const ty = 14 * Math.tanh(dy / 65);
+
+      const gsx = 1.04 + Math.min(0.08, Math.abs(tx) / 140) - Math.min(0.03, Math.abs(ty) / 220);
+      const gsy = 1.04 + Math.min(0.08, Math.abs(ty) / 140) - Math.min(0.03, Math.abs(tx) / 220);
+
+      activeEl.style.setProperty("--gx", `${tx.toFixed(2)}px`);
+      activeEl.style.setProperty("--gy", `${ty.toFixed(2)}px`);
+      activeEl.style.setProperty("--gsx", gsx.toFixed(3));
+      activeEl.style.setProperty("--gsy", gsy.toFixed(3));
+
+      const rect = activeEl.getBoundingClientRect();
+      const px = rect.width ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+      const py = rect.height ? ((e.clientY - rect.top) / rect.height) * 100 : 50;
+      activeEl.style.setProperty("--px", `${Math.max(0, Math.min(100, px))}%`);
+      activeEl.style.setProperty("--py", `${Math.max(0, Math.min(100, py))}%`);
+    };
+
+    const onPointerUp = (e) => {
+      if (!activeEl || e.pointerId !== pointerId) return;
+      const el = activeEl;
+      activeEl = null;
+      pointerId = null;
+      resetEl(el);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+
+    return () => {
+      if (activeEl) resetEl(activeEl);
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [enabled]);
+}
+
+/* ---------- Хук: перетягивание ползунка (bottom-nav / segmented) пальцем ---------- */
+function useDraggablePill({ count, activeIndex, onSelect }) {
+  const [drag, setDrag] = useState(null); // { pct, stretchX } | null
+  const stRef = useRef({
+    active: false,
+    moved: false,
+    pointerId: null,
+    startX: 0,
+    lastX: 0,
+    lastT: 0,
+    innerLeft: 0,
+    slotW: 1,
+  });
+  const suppressClickRef = useRef(false);
+
+  const calcPct = (clientX) => {
+    const { innerLeft, slotW } = stRef.current;
+    return (clientX - innerLeft) / slotW - 0.5;
+  };
+
+  const trackProps = {
+    onPointerDown: (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const el = e.currentTarget;
+      const rect = el.getBoundingClientRect();
+      const styles = window.getComputedStyle(el);
+      const padL = parseFloat(styles.paddingLeft) || 0;
+      const padR = parseFloat(styles.paddingRight) || 0;
+      const innerWidth = Math.max(1, rect.width - padL - padR);
+
+      stRef.current = {
+        active: true,
+        moved: false,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        lastX: e.clientX,
+        lastT: performance.now(),
+        innerLeft: rect.left + padL,
+        slotW: innerWidth / count,
+      };
+      suppressClickRef.current = false;
+
+      el.setPointerCapture?.(e.pointerId);
+      setDrag({
+        pct: activeIndex,
+        stretchX: 1,
+      });
+    },
+    onPointerMove: (e) => {
+      const st = stRef.current;
+      if (!st.active || e.pointerId !== st.pointerId) return;
+
+      const dxFromStart = Math.abs(e.clientX - st.startX);
+      if (dxFromStart > 5) st.moved = true;
+
+      const now = performance.now();
+      const dt = Math.max(8, now - st.lastT);
+      const vx = Math.abs(e.clientX - st.lastX) / dt; // px/ms
+      st.lastX = e.clientX;
+      st.lastT = now;
+
+      const raw = calcPct(e.clientX);
+      const pct = rubberBand(raw, 0, count - 1, 0.2);
+      const stretchX = 1 + Math.min(0.14, vx * 0.11);
+
+      setDrag({ pct, stretchX });
+    },
+    onPointerUp: (e) => {
+      const st = stRef.current;
+      if (!st.active || e.pointerId !== st.pointerId) return;
+      st.active = false;
+
+      const raw = calcPct(e.clientX);
+      const nextIndex = Math.max(0, Math.min(count - 1, Math.round(raw)));
+
+      setDrag(null);
+      if (st.moved) {
+        suppressClickRef.current = true;
+        setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 60);
+        if (nextIndex !== activeIndex) {
+          onSelect(nextIndex);
+        }
+      }
+    },
+    onPointerCancel: () => {
+      stRef.current.active = false;
+      stRef.current.moved = false;
+      setDrag(null);
+    },
+    onClickCapture: (e) => {
+      if (suppressClickRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClickRef.current = false;
+      }
+    },
+  };
+
+  const isDragging = drag !== null;
+  const sliderProps = {
+    className: isDragging ? "is-dragging" : "",
+    style: {
+      transform: `translateX(${(isDragging ? drag.pct : activeIndex) * 100}%)`,
+      ...(isDragging
+        ? {
+            transition: "none",
+            "--pill-sx": drag.stretchX.toFixed(3),
+          }
+        : {}),
+    },
+  };
+
+  return { trackProps, sliderProps, isDragging };
 }
 
 const IconCalendar = () => (
@@ -224,6 +475,9 @@ export default function App() {
   const [isInstalled, setIsInstalled] = useState(false);
   const [showIosGuide, setShowIosGuide] = useState(false);
 
+  // Активируем Apple-растяжение кнопок только при включённой стеклянной теме
+  useGlassButtonStretch(glass);
+
   // Единая растягивающаяся панель уведомлений и новостей
   const [appNews, setAppNews] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -245,6 +499,33 @@ export default function App() {
   const [activeToast, setActiveToast] = useState(null);
   const [toastVisible, setToastVisible] = useState(false);
   const toastTimerRef = useRef(null);
+  const [toastDragY, setToastDragY] = useState(null);
+  const toastDragRef = useRef({ active: false, pointerId: null, y: 0, t: 0 });
+
+  const handleRoleSwitch = (role) => {
+    setDraftRole(role);
+    setDraftSearch("");
+    setDraftTarget("");
+  };
+
+  // Перетягиваемые ползунки для segmented (роль, тема) и bottom-nav
+  const roleDrag = useDraggablePill({
+    count: 2,
+    activeIndex: draftRole === "teacher" ? 1 : 0,
+    onSelect: (idx) => handleRoleSwitch(idx === 1 ? "teacher" : "student"),
+  });
+
+  const themeDrag = useDraggablePill({
+    count: 2,
+    activeIndex: theme === "dark" ? 1 : 0,
+    onSelect: (idx) => setTheme(idx === 1 ? "dark" : "light"),
+  });
+
+  const navDrag = useDraggablePill({
+    count: 2,
+    activeIndex: tab === "settings" ? 1 : 0,
+    onSelect: (idx) => setTab(idx === 1 ? "settings" : "schedule"),
+  });
 
   useEffect(() => {
     const standalone =
@@ -393,12 +674,12 @@ export default function App() {
       .map((day) => {
         const timeStr = day.changed_at ? ` в ${formatTime(day.changed_at)}` : "";
         const dateLabel = formatISODateShort(day.date);
-        const count = (day.lessons || []).length;
+        const count = countPairs(day.lessons || []);
         return {
           id: `sch:${profile.role}:${profile.target}:${day.date}:${day.changed_at || "1"}`,
           date: day.date,
           title: `Обновилось расписание на ${dateLabel}`,
-          subtitle: `Изменено${timeStr} · ${count} ${count === 1 ? "пара" : count < 5 ? "пары" : "пар"}`,
+          subtitle: `Изменено${timeStr} · ${count} ${pluralPairs(count)}`,
           hasConflict: Boolean(day.has_conflict),
         };
       });
@@ -454,6 +735,7 @@ export default function App() {
 
   const dismissToast = () => {
     setToastVisible(false);
+    setToastDragY(null);
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
       toastTimerRef.current = null;
@@ -465,6 +747,7 @@ export default function App() {
       clearTimeout(toastTimerRef.current);
       toastTimerRef.current = null;
     }
+    setToastDragY(null);
     setActiveToast(toastObj);
     setToastVisible(false);
     requestAnimationFrame(() => {
@@ -474,6 +757,56 @@ export default function App() {
       toastTimerRef.current = setTimeout(() => setToastVisible(false), durationMs);
     }
   };
+
+  const handleToastPointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest?.("button, a")) return;
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    toastDragRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      y: e.clientY,
+      t: performance.now(),
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setToastDragY(0);
+  };
+
+  const handleToastPointerMove = (e) => {
+  const st = toastDragRef.current;
+    if (!st.active || e.pointerId !== st.pointerId) return;
+    const dy = e.clientY - st.y;
+    // Вверх едет 1-в-1 за пальцем, вниз — с резиновым сопротивлением
+    const offset = dy < 0 ? dy : 18 * Math.tanh(dy / 55);
+    setToastDragY(offset);
+  };
+
+  const handleToastPointerEnd = (e) => {
+  const st = toastDragRef.current;
+    if (!st.active || e.pointerId !== st.pointerId) return;
+    st.active = false;
+
+    const dy = e.clientY - st.y;
+    const dt = Math.max(1, performance.now() - st.t);
+    const velocity = Math.abs(dy) / dt; // px/ms
+
+    if (dy <= -40 || (dy <= -18 && velocity > 0.35)) {
+      dismissToast();
+    } else {
+      setToastDragY(null);
+      toastTimerRef.current = setTimeout(() => setToastVisible(false), 4000);
+    }
+  };
+
+  const handleToastPointerCancel = () => {
+    toastDragRef.current.active = false;
+    setToastDragY(null);
+    toastTimerRef.current = setTimeout(() => setToastVisible(false), 4000);
+  };
+
 
   const triggerTestToast = () => {
     const sampleDate = Object.keys(scheduleByDate).sort().pop() || todayISO;
@@ -571,7 +904,6 @@ export default function App() {
       const adjusted = Math.max(0, delta - 10);
       setDragProgress(Math.min(1, adjusted / maxDrag));
     } else {
-      // Мёртвая зона 30 px + более плавный ход (0.85) при закрытии
       const adjusted = Math.min(0, delta + 30) * 0.85;
       setDragProgress(Math.max(0, 1 + adjusted / maxDrag));
     }
@@ -594,7 +926,6 @@ export default function App() {
         setDragProgress(null);
       }
     } else {
-      // Закрывается только если протянуть вверх минимум до середины экрана
       const closeThreshold = window.innerHeight * 0.5;
       if (delta <= -closeThreshold) {
         closeNotifPanel();
@@ -656,7 +987,6 @@ export default function App() {
             return;
           }
         } else {
-          // Закрываем только если список долистан до низа (или помещается целиком) и тянут вверх
           if (delta < -8 && st.startedAtBottom) {
             st.pending = false;
             st.active = true;
@@ -676,7 +1006,6 @@ export default function App() {
         const adjusted = Math.max(0, delta - 10);
         setDragProgress(Math.min(1, adjusted / maxDrag));
       } else {
-        // Мёртвая зона 30 px + более плавный ход (0.85) при закрытии
         const adjusted = Math.min(0, delta + 30) * 0.85;
         setDragProgress(Math.max(0, 1 + adjusted / maxDrag));
       }
@@ -702,7 +1031,6 @@ export default function App() {
           setDragProgress(null);
         }
       } else {
-        // Закрывается только если протянуть вверх минимум до середины экрана
         const closeThreshold = window.innerHeight * 0.5;
         if (delta <= -closeThreshold) {
           closeNotifPanelRef.current();
@@ -747,9 +1075,8 @@ export default function App() {
   const barStyle = isDragging
     ? {
         top: `0px`,
-        width: `calc(min(100% - 24px, 480px) + (100% - min(100% - 24px, 480px)) * ${p})`,
+        width: `calc(min(100% - 32px, 648px) + (100% - min(100% - 32px, 648px)) * ${p})`,
         height: `calc(56px + (100dvh - 56px) * ${p})`,
-        borderRadius: `0px 0px 20px 20px`,
         transition: "none",
       }
     : undefined;
@@ -777,12 +1104,6 @@ export default function App() {
     const q = draftSearch.trim().toLowerCase();
     return q ? list.filter((item) => item.toLowerCase().includes(q)) : list;
   }, [meta, draftRole, draftSearch]);
-
-  const handleRoleSwitch = (role) => {
-    setDraftRole(role);
-    setDraftSearch("");
-    setDraftTarget("");
-  };
 
   const handleContinue = () => {
     if (!draftTarget) return;
@@ -864,7 +1185,6 @@ export default function App() {
     const dy = touch.clientY - st.y;
     const dt = Date.now() - st.t;
 
-    // Срабатывает только на явный горизонтальный свайп, не мешая вертикальному скроллу
     if (dt < 700 && Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       stepDay(dx < 0 ? 1 : -1);
     }
@@ -888,14 +1208,17 @@ export default function App() {
   if (!profile) {
     return (
       <div className="app onboarding">
-        <div className="surface card onboarding-card fade-in">
+        <div className="surface card onboarding-card">
           <h1>Расписание БПК</h1>
           <p className="subtitle">Выберите роль, чтобы открыть расписание</p>
 
-          <div className="segmented">
+          <div
+            className={`segmented ${roleDrag.isDragging ? "is-dragging" : ""}`}
+            {...roleDrag.trackProps}
+          >
             <span
-              className="seg-slider"
-              style={{ transform: `translateX(${draftRole === "teacher" ? "100%" : "0%"})` }}
+              className={`seg-slider ${roleDrag.sliderProps.className}`}
+              style={roleDrag.sliderProps.style}
             />
             <button
               className={`seg-btn ${draftRole === "student" ? "active" : ""}`}
@@ -966,9 +1289,25 @@ export default function App() {
       {/* Одноразовое всплывающее уведомление сверху */}
       {activeToast && (
         <div
-          className={`notif-toast surface ${toastVisible ? "show" : ""}`}
+          className={`notif-toast surface ${toastVisible ? "show" : ""} ${
+            toastDragY !== null ? "dragging" : ""
+          }`}
+          style={
+            toastDragY !== null
+              ? {
+                  "--toast-drag-y": `${toastDragY}px`,
+                  opacity: Math.max(0.25, 1 - Math.max(0, -toastDragY) / 140),
+                  width: `calc(min(100% - 24px, 440px) + ${Math.min(90, Math.max(0, -toastDragY) * 1.1)}px)`,
+                  maxWidth: "calc(100% - 12px)",
+                }
+              : undefined
+          }
           role="status"
           aria-live="polite"
+          onPointerDown={handleToastPointerDown}
+          onPointerMove={handleToastPointerMove}
+          onPointerUp={handleToastPointerEnd}
+          onPointerCancel={handleToastPointerCancel}
         >
           <div className="notif-toast-body">
             <p className="notif-toast-title">{activeToast.title}</p>
@@ -1297,10 +1636,13 @@ export default function App() {
             <div className="surface card stack">
               <div>
                 <p className="field-label">Тема</p>
-                <div className="segmented compact">
+                <div
+                  className={`segmented compact ${themeDrag.isDragging ? "is-dragging" : ""}`}
+                  {...themeDrag.trackProps}
+                >
                   <span
-                    className="seg-slider"
-                    style={{ transform: `translateX(${theme === "dark" ? "100%" : "0%"})` }}
+                    className={`seg-slider ${themeDrag.sliderProps.className}`}
+                    style={themeDrag.sliderProps.style}
                   />
                   <button
                     className={`seg-btn ${theme === "light" ? "active" : ""}`}
@@ -1334,7 +1676,7 @@ export default function App() {
                   <span className="switch-thumb" />
                 </button>
               </div>
-              
+
               <div className="divider" />
 
               <div className="info-row">
@@ -1351,14 +1693,34 @@ export default function App() {
 
               <div className="divider" />
 
+              <div className="info-row">
+                <div>
+                  <h3>Уведомления в Telegram</h3>
+                  <p className="muted-sm">
+                    Бот пришлёт новое расписание, когда оно изменится
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="ghost-btn"
+                  onClick={() => window.open(TG_BOT_URL, "_blank", "noopener,noreferrer")}
+                >
+                  Открыть
+                </button>
+
+              </div>
+
+              <div className="divider" />
+
               <div className="setting-row">
+                <h3>Добавьте приложение на главный экран телефона</h3>
                 <button
                   type="button"
                   className="primary-btn"
                   onClick={handleInstallApp}
                   disabled={isInstalled}
                 >
-                  {isInstalled ? "Уже на главном экране" : "Добавить на главный экран"}
+                  {isInstalled ? "Уже на гл. экране" : "Добавить"}
                 </button>
 
                 {showIosGuide && !isInstalled && (
@@ -1434,7 +1796,7 @@ export default function App() {
 
               <div className="info-row">
                 <div>
-                  <p className="muted-sm">Release v1.0.0</p>
+                  <p className="muted-sm">Release v2.0.0</p>
                 </div>
               </div>
             </div>
@@ -1443,10 +1805,14 @@ export default function App() {
       </div>
 
       {/* Нижняя навигация на 2 вкладки */}
-      <nav className="bottom-nav surface" aria-label="Основная навигация">
+      <nav
+        className={`bottom-nav surface ${navDrag.isDragging ? "is-dragging" : ""}`}
+        aria-label="Основная навигация"
+        {...navDrag.trackProps}
+      >
         <span
-          className="nav-slider"
-          style={{ transform: `translateX(${tab === "settings" ? "100%" : "0%"})` }}
+          className={`nav-slider ${navDrag.sliderProps.className}`}
+          style={navDrag.sliderProps.style}
         />
         <button
           className={`bottom-nav-btn ${tab === "schedule" ? "active" : ""}`}
