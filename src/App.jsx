@@ -1503,6 +1503,7 @@ export default function App() {
           className="notif-bar-handle"
           style={{ opacity: notifOpen ? 0 : 0.22 }}
           aria-hidden="true"
+          OnClick={openNotifPanel}
         />
 
         {/* Плавающая кнопка «Закрыть» внутри растянутого блока */}
