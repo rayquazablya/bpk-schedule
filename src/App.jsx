@@ -1338,8 +1338,6 @@ export default function App() {
     );
   }
 
-  const currentDay = scheduleByDate[activeDate] || null;
-  const currentDayIsExam = currentDay ? isExamText(currentDay) : false;
   const START_PAIR_NOTE_RE = /^(?:занятия\s+)?с[о]?\s*\d+\s*(?:-?[йя])?\s*пар[ыа]?$/i;
 
   const currentDay = scheduleByDate[activeDate] || null;
