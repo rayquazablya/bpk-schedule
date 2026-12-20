@@ -1000,7 +1000,7 @@ button:not(:disabled) {
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px) / 2);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   transition:
     transform 0.32s var(--ease-spring),
