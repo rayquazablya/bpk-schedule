@@ -1373,6 +1373,7 @@ export default function App() {
   const START_PAIR_NOTE_RE = /^(?:занятия\s+)?с[о]?\s*\d+\s*(?:-?[йя])?\s*пар[ыа]?$/i;
 
   const currentDay = scheduleByDate[activeDate] || null;
+  const effectiveStartPair = getEffectiveStartPair(currentDay);
   const currentDayIsExam = currentDay ? isExamText(currentDay) : false;
   const currentDayNotes = (() => {
     const raw = Array.isArray(currentDay?.notes)
@@ -1385,7 +1386,7 @@ export default function App() {
       .filter((n) => {
         if (!n) return false;
         if (/^экзамен$/i.test(n)) return false;
-        if (currentDay?.start_pair && START_PAIR_NOTE_RE.test(n)) return false;
+        if (effectiveStartPair && START_PAIR_NOTE_RE.test(n)) return false;
         return true;
       })
       .join(" · ");
@@ -1683,8 +1684,8 @@ export default function App() {
                     <div className="badges">
                       {currentDayIsExam && <span className="badge exam">ЭКЗАМЕН</span>}
                       {currentDay.building && <span className="badge">{currentDay.building}</span>}
-                      {currentDay.start_pair && (
-                        <span className="badge">с {currentDay.start_pair}-й пары</span>
+                      {effectiveStartPair && (
+                        <span className="badge">с {effectiveStartPair}-й пары</span>
                       )}
                       {currentDayNotes && !/^экзамен$/i.test(currentDayNotes) && (
                         <span className="badge">{currentDayNotes}</span>
