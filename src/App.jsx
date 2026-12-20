@@ -104,6 +104,27 @@ function formatPairBadge(lesson) {
   return { main: "—", sub: "весь день" };
 }
 
+function getLessonSortKey(lesson) {
+  const pairs = Array.isArray(lesson?.pairs) ? lesson.pairs : [];
+  if (pairs.length > 0) {
+    return pairs[0] * 100; // 1 пара = 100, 2 пара = 200, 3 = 300...
+  }
+  const timeStr = String(lesson?.time || "");
+  const m = timeStr.match(/(\d{1,2})[:.](\d{2})/);
+  if (m) {
+    const mins = Number(m[1]) * 60 + Number(m[2]);
+    // Всё, что раньше ~9:15 (например 8:30–9:15), ставим строго перед 1-й парой
+    if (mins < 555) return -1000 + mins;
+    // Остальное по времени (примерно относительно 1-й пары)
+    return 100 + (mins - 555) * 0.5;
+  }
+  return 9999;
+}
+
+function sortLessons(lessons = []) {
+  return [...lessons].sort((a, b) => getLessonSortKey(a) - getLessonSortKey(b));
+}
+
 function formatTime(isoStr) {
   if (!isoStr) return "";
   return new Date(isoStr).toLocaleTimeString("ru-RU", {
@@ -1319,14 +1340,27 @@ export default function App() {
 
   const currentDay = scheduleByDate[activeDate] || null;
   const currentDayIsExam = currentDay ? isExamText(currentDay) : false;
-  const currentDayNotes = Array.isArray(currentDay?.notes)
-    ? currentDay.notes
-        .map((n) => String(n || "").trim())
-        .filter((n) => n && !/^экзамен$/i.test(n))
-        .join(" · ")
-    : typeof currentDay?.notes === "string"
-    ? currentDay.notes.trim()
-    : "";
+  const START_PAIR_NOTE_RE = /^(?:занятия\s+)?с[о]?\s*\d+\s*(?:-?[йя])?\s*пар[ыа]?$/i;
+
+  const currentDay = scheduleByDate[activeDate] || null;
+  const currentDayIsExam = currentDay ? isExamText(currentDay) : false;
+  const currentDayNotes = (() => {
+    const raw = Array.isArray(currentDay?.notes)
+      ? currentDay.notes
+      : typeof currentDay?.notes === "string"
+      ? currentDay.notes.split(/\s*·\s*|\s*,\s*/)
+      : [];
+    return raw
+      .map((n) => String(n || "").trim())
+      .filter((n) => {
+        if (!n) return false;
+        if (/^экзамен$/i.test(n)) return false;
+        if (currentDay?.start_pair && START_PAIR_NOTE_RE.test(n)) return false;
+        return true;
+      })
+      .join(" · ");
+  })();
+
 
   const activeDayIndex = weekDays.findIndex((d) => d.iso === activeDate);
   const weekRangeLabel = `${formatShort(weekStart)} — ${formatShort(addDays(weekStart, 5))}`;
@@ -1638,7 +1672,7 @@ export default function App() {
                   </div>
 
                   <div className="lessons">
-                    {currentDay.lessons.map((lesson, idx) => {
+                    {sortLessons(currentDay.lessons).map((lesson, idx) => {
                       const badge = formatPairBadge(lesson);
                       return (
                         <article key={idx} className="surface lesson-card">
