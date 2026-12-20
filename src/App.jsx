@@ -285,85 +285,84 @@ function useDraggablePill({ count, activeIndex, onSelect }) {
     return (clientX - innerLeft) / slotW - 0.5;
   };
 
-  const trackProps = {
-    onPointerDown: (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      const el = e.currentTarget;
-      const rect = el.getBoundingClientRect();
-      const styles = window.getComputedStyle(el);
-      const padL = parseFloat(styles.paddingLeft) || 0;
-      const padR = parseFloat(styles.paddingRight) || 0;
-      const innerWidth = Math.max(1, rect.width - padL - padR);
-
-      stRef.current = {
-        active: true,
-        moved: false,
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        lastX: e.clientX,
-        lastT: performance.now(),
-        innerLeft: rect.left + padL,
-        slotW: innerWidth / count,
-      };
-      suppressClickRef.current = false;
-
-      el.setPointerCapture?.(e.pointerId);
-      setDrag({
-        pct: activeIndex,
-        stretchX: 1,
-      });
-    },
-    onPointerMove: (e) => {
-      const st = stRef.current;
-      if (!st.active || e.pointerId !== st.pointerId) return;
-
-      const dxFromStart = Math.abs(e.clientX - st.startX);
-      if (dxFromStart > 5) st.moved = true;
-
-      const now = performance.now();
-      const dt = Math.max(8, now - st.lastT);
-      const vx = Math.abs(e.clientX - st.lastX) / dt; // px/ms
-      st.lastX = e.clientX;
-      st.lastT = now;
-
-      const raw = calcPct(e.clientX);
-      const pct = rubberBand(raw, 0, count - 1, 0.2);
-      const stretchX = 1 + Math.min(0.14, vx * 0.11);
-
-      setDrag({ pct, stretchX });
-    },
-    onPointerUp: (e) => {
-      const st = stRef.current;
-      if (!st.active || e.pointerId !== st.pointerId) return;
-      st.active = false;
-
-      const raw = calcPct(e.clientX);
-      const nextIndex = Math.max(0, Math.min(count - 1, Math.round(raw)));
-
-      setDrag(null);
-      if (st.moved) {
-        suppressClickRef.current = true;
-        setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 60);
-        if (nextIndex !== activeIndex) {
-          onSelect(nextIndex);
-        }
-      }
-    },
-    onPointerCancel: () => {
-      stRef.current.active = false;
-      stRef.current.moved = false;
-      setDrag(null);
-    },
-    onClickCapture: (e) => {
-      if (suppressClickRef.current) {
-        e.preventDefault();
-        e.stopPropagation();
+    const trackProps = {
+      onPointerDown: (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const el = e.currentTarget;
+        const rect = el.getBoundingClientRect();
+        const styles = window.getComputedStyle(el);
+        const padL = parseFloat(styles.paddingLeft) || 0;
+        const padR = parseFloat(styles.paddingRight) || 0;
+        const innerWidth = Math.max(1, rect.width - padL - padR);
+  
+        stRef.current = {
+          active: true,
+          moved: false,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          lastX: e.clientX,
+          lastT: performance.now(),
+          innerLeft: rect.left + padL,
+          slotW: innerWidth / count,
+        };
         suppressClickRef.current = false;
-      }
-    },
-  };
+      },
+      onPointerMove: (e) => {
+        const st = stRef.current;
+        if (!st.active || e.pointerId !== st.pointerId) return;
+  
+        const dxFromStart = Math.abs(e.clientX - st.startX);
+        if (!st.moved) {
+          if (dxFromStart <= 5) return;
+          st.moved = true;
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+        }
+  
+        const now = performance.now();
+        const dt = Math.max(8, now - st.lastT);
+        const vx = Math.abs(e.clientX - st.lastX) / dt; // px/ms
+        st.lastX = e.clientX;
+        st.lastT = now;
+  
+        const raw = calcPct(e.clientX);
+        const pct = rubberBand(raw, 0, count - 1, 0.2);
+        const stretchX = 1 + Math.min(0.14, vx * 0.11);
+  
+        setDrag({ pct, stretchX });
+      },
+      onPointerUp: (e) => {
+        const st = stRef.current;
+        if (!st.active || e.pointerId !== st.pointerId) return;
+        st.active = false;
+  
+        if (st.moved) {
+          const raw = calcPct(e.clientX);
+          const nextIndex = Math.max(0, Math.min(count - 1, Math.round(raw)));
+          setDrag(null);
+          suppressClickRef.current = true;
+          setTimeout(() => {
+            suppressClickRef.current = false;
+          }, 60);
+          if (nextIndex !== activeIndex) {
+            onSelect(nextIndex);
+          }
+        }
+        st.moved = false;
+      },
+      onPointerCancel: () => {
+        stRef.current.active = false;
+        stRef.current.moved = false;
+        setDrag(null);
+      },
+      onClickCapture: (e) => {
+        if (suppressClickRef.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClickRef.current = false;
+        }
+      },
+    };
+
 
   const isDragging = drag !== null;
   const sliderProps = {
