@@ -1499,11 +1499,10 @@ export default function App() {
         </div>
 
         {/* Хвостик для перетягивания — едет по нижнему краю блока */}
-        <button
+        <span
           className="notif-bar-handle"
           style={{ opacity: notifOpen ? 0 : 0.22 }}
           aria-hidden="true"
-          OnClick={openNotifPanel}
         />
 
         {/* Плавающая кнопка «Закрыть» внутри растянутого блока */}
