@@ -42,32 +42,91 @@
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
 }
 
-/* ---------- Надстройка «Эффект стекла» поверх любой темы ---------- */
+/* ---------- Надстройка «Эффект стекла» в стиле Apple ---------- */
 :root[data-theme="light"][data-glass="true"] {
-  --bg: #e8eef7;
+  --bg: #e9eef5;
   --bg-pattern:
-    radial-gradient(at 15% 10%, rgba(147, 197, 253, 0.55) 0, transparent 50%),
-    radial-gradient(at 88% 18%, rgba(196, 181, 253, 0.45) 0, transparent 48%),
-    radial-gradient(at 50% 95%, rgba(167, 243, 208, 0.38) 0, transparent 50%);
-  --surface: rgba(255, 255, 255, 0.58);
-  --surface-subtle: rgba(255, 255, 255, 0.5);
-  --surface-blur: blur(18px) saturate(150%);
-  --border: rgba(255, 255, 255, 0.72);
-  --shadow: 0 8px 28px rgba(15, 23, 42, 0.07);
+    radial-gradient(120% 70% at 15% -15%, #ffffff 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(95% 65% at 88% 4%, rgba(125, 179, 252, 0.42) 0%, transparent 60%),
+    radial-gradient(90% 60% at 8% 48%, rgba(191, 219, 254, 0.36) 0%, transparent 58%),
+    radial-gradient(100% 65% at 82% 96%, rgba(165, 180, 212, 0.34) 0%, transparent 62%),
+    linear-gradient(180deg, #f3f6fb 0%, #e4eaf3 100%);
+
+  --surface: rgba(255, 255, 255, 0.56);
+  --surface-subtle: rgba(120, 128, 145, 0.12);
+  --surface-blur: none;
+
+  --text: #0d1117;
+  --muted: rgba(28, 36, 52, 0.58);
+  --border: rgba(15, 23, 42, 0.06);
+
+  --glass-bg: rgba(250, 252, 255, 0.58);
+  --glass-blur: blur(16px) saturate(190%) brightness(1.04);
+  --glass-blur-dragging: blur(12px) saturate(190%) brightness(0.96);
+  --glass-edge-hi: rgba(255, 255, 255, 0.94);
+  --glass-edge-lo: rgba(15, 23, 42, 0.075);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.045);
+
+  --shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 10px 30px rgba(15, 23, 42, 0.055);
+  --glass-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 18px 44px rgba(15, 23, 42, 0.11);
+
+  --accent: #007aff;
+  --accent-soft: rgba(0, 122, 255, 0.12);
+  --glass-accent-bg: linear-gradient(180deg, #1a88ff 0%, #0071f2 100%);
+  --glass-accent-soft: rgba(0, 122, 255, 0.11);
+  --glass-accent-border: rgba(0, 122, 255, 0.2);
+  --glass-hairline: rgba(15, 23, 42, 0.07);
 }
 
 :root[data-theme="dark"][data-glass="true"] {
-  --bg: #0b0e16;
+  --bg: #070a10;
   --bg-pattern:
-    radial-gradient(at 18% 12%, rgba(59, 130, 246, 0.24) 0, transparent 48%),
-    radial-gradient(at 85% 20%, rgba(139, 92, 246, 0.2) 0, transparent 45%),
-    radial-gradient(at 50% 92%, rgba(16, 185, 129, 0.14) 0, transparent 50%);
-  --surface: rgba(22, 25, 34, 0.62);
-  --surface-subtle: rgba(31, 36, 48, 0.55);
-  --surface-blur: blur(18px) saturate(150%);
-  --border: rgba(255, 255, 255, 0.1);
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.38);
+    radial-gradient(110% 65% at 18% -12%, rgba(56, 128, 255, 0.28) 0%, transparent 60%),
+    radial-gradient(85% 60% at 88% 6%, rgba(99, 132, 189, 0.22) 0%, transparent 58%),
+    radial-gradient(90% 55% at 12% 72%, rgba(28, 56, 112, 0.22) 0%, transparent 62%),
+    radial-gradient(100% 60% at 80% 102%, rgba(30, 64, 135, 0.24) 0%, transparent 62%),
+    linear-gradient(180deg, #0b1019 0%, #06090e 100%);
+
+  --surface: rgba(24, 30, 42, 0.56);
+  --surface-subtle: rgba(255, 255, 255, 0.075);
+  --surface-blur: none;
+
+  --text: #f5f7fb;
+  --muted: rgba(226, 232, 240, 0.58);
+  --border: rgba(255, 255, 255, 0.08);
+
+  --glass-bg: rgba(18, 23, 33, 0.58);
+  --glass-blur: blur(16px) saturate(190%) brightness(1.16);
+  --glass-blur-dragging: blur(12px) saturate(190%) brightness(1.3);
+  --glass-edge-hi: rgba(255, 255, 255, 0.24);
+  --glass-edge-lo: rgba(255, 255, 255, 0.05);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+
+  --shadow:
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    0 12px 32px rgba(0, 0, 0, 0.28);
+  --glass-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.32),
+    0 20px 48px rgba(0, 0, 0, 0.48);
+
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --glass-accent-bg: linear-gradient(180deg, #2193ff 0%, #0a78f0 100%);
+  --glass-accent-soft: rgba(10, 132, 255, 0.18);
+  --glass-accent-border: rgba(10, 132, 255, 0.32);
+  --glass-hairline: rgba(255, 255, 255, 0.085);
 }
+
 
 /* ---------- Сброс и фиксация скролла (убирает прыжки!) ---------- */
 *,
@@ -86,6 +145,7 @@ html,
 body {
   background-color: #f5f7fa;
   color-scheme: light;
+  transition: background 0.3s ease;
 }
 
 html[data-theme="dark"],
@@ -98,11 +158,19 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--bg);
-  background-image: var(--bg-pattern);
-  background-attachment: fixed;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image: var(--bg-pattern);
 }
 
 button,
@@ -133,19 +201,17 @@ textarea {
 
 .surface {
   background: var(--surface);
-  backdrop-filter: var(--surface-blur);
-  -webkit-backdrop-filter: var(--surface-blur);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
 
 .card {
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 16px;
 }
 
 .fade-in {
-  animation: fadeIn 0.18s ease;
+  animation: fadeIn 0.3s ease;
 }
 
 @keyframes fadeIn {
@@ -163,15 +229,15 @@ textarea {
 }
 
 .logo-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .logo-head img {
-    max-height: 32px;
-    height: auto;
-    width: 32px;
+  max-height: 32px;
+  height: auto;
+  width: 32px;
 }
 
 .header h1 {
@@ -204,6 +270,10 @@ textarea {
   cursor: pointer;
 }
 
+.ghost-btn {
+  min-width: fit-content;
+}
+
 .ghost-btn:hover:not(:disabled) {
   border-color: var(--accent);
 }
@@ -218,7 +288,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .week-label {
@@ -238,6 +308,7 @@ textarea {
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
+  padding-bottom: 5px;
 }
 
 .days-strip {
@@ -251,7 +322,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   padding: 9px 4px 7px;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
@@ -331,16 +402,26 @@ textarea {
   white-space: nowrap;
 }
 
+.badge.exam {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+[data-glass="true"] .badge.exam {
+  background: rgba(255, 69, 58, 0.16);
+}
+
+
 .badge.changed {
   background: var(--warn-bg);
   color: var(--warn-text);
-  border-color: transparent;
 }
 
 .badge.conflict {
   background: var(--danger-bg);
   color: var(--danger-text);
-  border-color: transparent;
 }
 
 .lessons {
@@ -353,7 +434,7 @@ textarea {
   display: flex;
   gap: 14px;
   border-radius: 16px;
-  padding: 13px;
+  padding: 6px;
 }
 
 .pair-num {
@@ -364,7 +445,7 @@ textarea {
   justify-content: center;
   background: var(--accent-soft);
   color: var(--accent);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 8px 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -411,9 +492,10 @@ textarea {
   font-size: 12px;
   font-weight: 500;
   padding: 3px 8px;
-  border-radius: 7px;
+  border-radius: 999px;
   background: var(--surface-subtle);
   color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .tag.accent {
@@ -453,10 +535,13 @@ textarea {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  padding: 4px;
+  padding: 6px;
   margin: 18px 0 16px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface-subtle);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .segmented.compact {
@@ -465,7 +550,7 @@ textarea {
 
 .seg-btn {
   padding: 9px;
-  border-radius: 9px;
+  border-radius: 10px;
   border: none;
   background: transparent;
   color: var(--muted);
@@ -534,7 +619,6 @@ textarea {
 .option-item.selected {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 600;
 }
 
 .option-empty {
@@ -546,15 +630,15 @@ textarea {
 
 .primary-btn {
   width: 100%;
-  margin-top: 16px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: 16px;
   border: none;
   background: var(--accent);
   color: var(--accent-text);
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
+  min-width: fit-content;
 }
 
 .primary-btn:disabled {
@@ -563,7 +647,34 @@ textarea {
 }
 
 .setting-row .primary-btn {
+  margin: 0;
+  padding: 8px 13px;
+  border-radius: 10px;
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  width: auto;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting-row h3 {
     margin: 0;
+    font-size: 15px;
+    color: var(--text);
+}
+
+.install-hint {
+  margin: 0;
+  width: 100%;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 /* ---------- Настройки ---------- */
@@ -571,6 +682,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 16px;
 }
 
 .divider {
@@ -585,14 +697,35 @@ textarea {
   gap: 12px;
 }
 
+.info-row.new-func {
+  position: relative;
+}
+
+.info-row.new-func h3::before {
+  content: "New";
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+[data-glass="true"] .info-row.new-func h3::before {
+  border-radius: 999px;
+}
+
 .info-row h3 {
   margin: 0;
   font-size: 15px;
   color: var(--text);
+  flex-wrap: wrap;
+  display: flex;
+  gap: 5px;
 }
 
 .info-row h3 a {
-    color: var(--text);
+  color: var(--text);
 }
 
 .muted-sm {
@@ -655,6 +788,9 @@ textarea {
   padding: 6px;
   border-radius: 20px;
   z-index: 20;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .bottom-nav-btn {
@@ -728,6 +864,7 @@ textarea {
 /* ---------- Аккуратные анимации кнопок и переходов ---------- */
 :root {
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.22, 1.45, 0.36, 1);
 }
 
 button {
@@ -746,7 +883,7 @@ button:not(:disabled):active {
 }
 
 button:not(:disabled) {
-    transition: 0.3s ease;
+  transition: 0.3s ease;
 }
 
 .ghost-btn:hover:not(:disabled),
@@ -783,12 +920,11 @@ button:not(:disabled) {
 }
 
 .option-item:active {
-  transform: scale(0.99);
+  transform: scale(0.99) !important;
 }
 
 .bottom-nav-btn:hover:not(.active) {
   color: var(--text);
-  background: var(--surface-subtle);
 }
 
 .bottom-nav-btn svg {
@@ -809,11 +945,11 @@ button:not(:disabled) {
 
 /* Плавное появление при смене дня/недели */
 .anim-slide-right {
-  animation: slideFromRight 0.22s var(--ease) both;
+  animation: slideFromRight 0.92s var(--ease) both;
 }
 
 .anim-slide-left {
-  animation: slideFromLeft 0.22s var(--ease) both;
+  animation: slideFromLeft 0.92s var(--ease) both;
 }
 
 .anim-slide-none {
@@ -864,9 +1000,12 @@ button:not(:disabled) {
   bottom: 4px;
   left: 4px;
   width: calc((100% - 8px) / 2);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--surface);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.32s var(--ease-spring),
+    scale 0.28s var(--ease-spring),
+    box-shadow 0.2s var(--ease);
   pointer-events: none;
   z-index: 0;
 }
@@ -885,7 +1024,10 @@ button:not(:disabled) {
   width: calc((100% - 12px) / 2);
   border-radius: 14px;
   background: var(--accent-soft);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.34s var(--ease-spring),
+    scale 0.28s var(--ease-spring),
+    box-shadow 0.2s var(--ease);
   pointer-events: none;
   z-index: 0;
 }
@@ -905,7 +1047,7 @@ button:not(:disabled) {
   bottom: 0;
   left: 0;
   width: calc(100% / 6);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--accent);
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
   transition:
@@ -918,4 +1060,814 @@ button:not(:disabled) {
 .day-btn.active {
   background: transparent;
   box-shadow: none;
+}
+
+/* Активное состояние при перетягивании ползунка (базовое) */
+[data-glass="true"] .seg-slider.is-dragging,
+[data-glass="true"] .nav-slider.is-dragging {
+  scale: calc(1.03 * var(--pill-sx, 1)) 1.04;
+}
+
+.segmented.is-dragging .seg-btn:active,
+.bottom-nav.is-dragging .bottom-nav-btn:active {
+  transform: none !important;
+}
+
+/* ---------- Отступ под фиксированную полоску ---------- */
+.notif-bar-spacer {
+  height: 66px;
+}
+
+/* ---------- Единый морфящийся блок .notif-bar ---------- */
+.notif-bar {
+  border-top: 0px !important;
+  border: 1px solid var(--border);
+  opacity: 1;
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  height: 56px;
+  border-radius: 0px 0px 20px 20px;
+  z-index: 95;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transition: top 0.52s cubic-bezier(0.25, 0.85, 0.35, 1), width 0.52s cubic-bezier(0.25, 0.85, 0.35, 1), height 0.52s cubic-bezier(0.25, 0.85, 0.35, 1), border-radius 0.52s cubic-bezier(0.25, 0.85, 0.35, 1), opacity 0.3s ease;
+  max-width: calc(680px - 32px);
+  margin: 0 auto;
+}
+
+.notif-toast.show + .notif-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.notif-bar.dragging {
+  cursor: grabbing;
+  transition: none;
+  max-width: none;
+}
+
+.notif-bar.expanded {
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  border-radius: 0;
+  cursor: default;
+  touch-action: pan-y;
+  background: var(--bg, #f5f7fa);
+  max-width: none;
+}
+
+@media (min-width: 649px) {
+  .notif-bar.expanded {
+    border-radius: 0 0 22px 22px;
+  }
+  [data-glass="true"] .notif-bar.expanded {
+    border-radius: 0 0 26px 26px;
+  }
+}
+
+
+[data-theme="dark"] .notif-bar.expanded {
+  background: var(--bg, #0f1115);
+}
+
+/* Краткая строка внутри свёрнутой полоски */
+.notif-bar-summary {
+  position: absolute;
+  inset: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 15px;
+  transition: opacity 0.2s ease;
+  justify-self: center;
+}
+
+.notif-bar-title-rest {
+  color: var(--muted);
+}
+
+.notif-bar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.72;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.notif-bar-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #ef4444;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+  margin-top: 3px;
+}
+
+/* Хвостик внизу самого блока */
+.notif-bar-handle {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 3.6px;
+  border-radius: 999px;
+  background: currentColor;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Контент внутри этого же растянувшегося блока */
+.notif-bar-content {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(30px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+  transition: opacity 0.28s ease;
+}
+
+.notif-bar-content::before {
+  content: "";
+  position: absolute;
+  height: calc(108px + env(safe-area-inset-bottom));
+  width: 100%;
+  left: 0px;
+  bottom: 0;
+  background: linear-gradient(0deg, var(--bg), transparent);
+  pointer-events: none;
+}
+
+.notif-drawer-inner {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.notif-section-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notif-card {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.notif-card:active {
+  transform: scale(0.985);
+}
+
+.notif-card.static {
+  cursor: default;
+}
+
+.notif-card.static:active {
+  transform: none;
+}
+
+.notif-important-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(37, 99, 235, 0.16);
+  color: var(--accent, #2563eb);
+}
+
+[data-theme="dark"] .notif-important-badge {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.24);
+}
+
+.notif-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-card-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.notif-card-text {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.38;
+  opacity: 0.75;
+}
+
+.notif-card-date {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  opacity: 0.55;
+}
+
+.notif-empty {
+  padding: 18px 16px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 13.5px;
+  opacity: 0.72;
+}
+
+/* Плавающая кнопка «Закрыть» */
+.notif-close-btn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  border: none;
+  border-radius: 16px;
+  padding: 11px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+  transition: opacity 0.2s ease, transform 0.18s ease;
+}
+
+.notif-close-btn:active {
+  transform: translateX(-50%) scale(0.96) !important;
+}
+
+/* ---------- Одноразовое всплывающее уведомление (toast) ---------- */
+.notif-toast {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  width: 100%;
+  z-index: 110;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  border-radius: 22px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+  transform: translate(-50%, -135%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, width 0.28s ease;
+  max-width: calc(680px - 32px);
+}
+
+.notif-toast {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  translate: 0 var(--toast-drag-y, 0px);
+}
+
+.notif-toast.dragging {
+  transition: none !important;
+  cursor: grabbing;
+}
+
+.notif-toast:not(.dragging) {
+  transition:
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.36s cubic-bezier(0.22, 1.45, 0.36, 1),
+    opacity 0.35s ease,
+    width 0.28s ease;
+}
+
+.notif-toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+  width: min(calc(100% - 24px), 440px);
+}
+
+.notif-toast-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-toast-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.notif-toast-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  opacity: 0.72;
+}
+
+.notif-toast-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+
+.notif-pill-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--accent, #2563eb);
+  color: #fff;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.notif-pill-btn:active {
+  transform: scale(0.96);
+}
+
+.notif-pill-btn.subtle {
+  background: rgba(128, 128, 128, 0.14);
+  color: inherit;
+}
+
+.notif-circle-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(128, 128, 128, 0.12);
+  color: inherit;
+}
+
+.notif-circle-icon.accent {
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--accent, #2563eb);
+}
+
+.notif-circle-icon.warning {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+[data-theme="dark"] .notif-circle-icon.warning {
+  color: #fbbf24;
+}
+
+/* ---------- Единая стеклянная стилистика (Apple-like) ---------- */
+[data-glass="true"] .header h1,
+[data-glass="true"] .notif-section-title,
+[data-glass="true"] .onboarding-card h1 {
+  letter-spacing: -0.028em;
+}
+
+/* Концентрические радиусы и скошенная грань света */
+[data-glass="true"] .surface {
+  background: var(--surface);
+  box-shadow: var(--glass-specular), var(--shadow);
+}
+
+[data-glass="true"] .card {
+  border-radius: 24px;
+  border: 1px solid var(--glass-edge-lo);
+}
+
+[data-glass="true"] .lesson-card {
+  border-radius: 22px;
+  padding: 10px;
+}
+
+[data-glass="true"] .pair-num {
+  background: var(--glass-accent-soft);
+  border: 1px solid var(--glass-accent-border);
+  border-radius: 12px;
+}
+
+[data-glass="true"] .divider {
+  background: var(--glass-hairline);
+}
+
+/* Плавающие панели с настоящим GPU backdrop-filter */
+[data-glass="true"] .bottom-nav,
+[data-glass="true"] .notif-bar,
+[data-glass="true"] .notif-toast,
+[data-glass="true"] .notif-close-btn {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+}
+
+[data-glass="true"] .bottom-nav {
+  transition: backdrop-filter 0.5s var(--ease), -webkit-backdrop-filter 0.5s var(--ease);
+}
+
+[data-glass="true"] .bottom-nav.is-dragging {
+  backdrop-filter: var(--glass-blur-dragging) !important;
+  -webkit-backdrop-filter: var(--glass-blur-dragging) !important;
+}
+
+[data-glass="true"] .notif-close-btn {
+  border-radius: 999px;
+}
+
+[data-glass="true"] .notif-bar {
+  box-shadow: var(--glass-shadow);
+  border: 1px solid var(--border);
+}
+
+/* Настоящая капсула навигации как в iOS */
+[data-glass="true"] .bottom-nav {
+  border-radius: 999px;
+  padding: 5px;
+  max-width: 296px;
+}
+
+[data-glass="true"] .nav-slider {
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"][data-glass="true"] .nav-slider {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 10px rgba(0, 0, 0, 0.32);
+}
+
+/* Эффект «линзы» при перетягивании ползунка в стеклянной теме */
+[data-glass="true"] .nav-slider.is-dragging,
+[data-glass="true"] .seg-slider.is-dragging {
+  scale: calc(1.06 * var(--pill-sx, 1)) 1.09;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
+    0 8px 22px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="dark"][data-glass="true"] .nav-slider.is-dragging,
+[data-theme="dark"][data-glass="true"] .seg-slider.is-dragging {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+[data-glass="true"] .bottom-nav-btn.active {
+  color: var(--accent);
+}
+
+[data-glass="true"] .bottom-nav-btn {
+  border-radius: 999px;
+}
+
+/* ---------- Apple-анимации и растяжение кнопок за пальцем ---------- */
+[data-glass="true"] .ghost-btn,
+[data-glass="true"] .icon-nav-btn,
+[data-glass="true"] .primary-btn,
+[data-glass="true"] .notif-pill-btn,
+[data-glass="true"] .notif-close-btn,
+[data-glass="true"] .notif-card:not(.static) {
+  position: relative;
+  overflow: hidden;
+  translate: var(--gx, 0px) var(--gy, 0px);
+  scale: var(--gsx, 1) var(--gsy, 1);
+  transition:
+    translate 0.46s var(--ease-spring),
+    scale 0.42s var(--ease-spring),
+    background-color 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    box-shadow 0.22s var(--ease),
+    filter 0.18s var(--ease);
+  will-change: translate, scale;
+}
+
+/* Блик стекла под пальцем */
+[data-glass="true"] .ghost-btn::after,
+[data-glass="true"] .icon-nav-btn::after,
+[data-glass="true"] .primary-btn::after,
+[data-glass="true"] .notif-pill-btn::after,
+[data-glass="true"] .notif-close-btn::after,
+[data-glass="true"] .notif-card:not(.static)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    110px circle at var(--px, 50%) var(--py, 50%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
+    transparent 72%
+  );
+  transition: opacity 0.24s var(--ease);
+}
+
+[data-theme="dark"][data-glass="true"] .ghost-btn::after,
+[data-theme="dark"][data-glass="true"] .icon-nav-btn::after,
+[data-theme="dark"][data-glass="true"] .notif-pill-btn.subtle::after,
+[data-theme="dark"][data-glass="true"] .notif-close-btn::after,
+[data-theme="dark"][data-glass="true"] .notif-card:not(.static)::after {
+  background: radial-gradient(
+    110px circle at var(--px, 50%) var(--py, 50%),
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    transparent 72%
+  );
+}
+
+/* Пока держим палец — без задержки следит за ним */
+[data-glass="true"] .glass-pressed {
+  transition:
+    translate 0.06s linear,
+    scale 0.14s var(--ease),
+    box-shadow 0.18s var(--ease),
+    filter 0.14s var(--ease) !important;
+  filter: brightness(1.06);
+  z-index: 4;
+}
+
+[data-glass="true"] .glass-pressed::after {
+  opacity: 1;
+}
+
+/* Отключаем конфликт со старым :active transform в стеклянной теме */
+[data-glass="true"] button:not(:disabled):active,
+[data-glass="true"] .primary-btn:not(:disabled):active,
+[data-glass="true"] .notif-pill-btn:active,
+[data-glass="true"] .notif-card:not(.static):active {
+  transform: none;
+}
+
+[data-glass="true"] .notif-close-btn:active {
+  transform: translateX(-50%) !important;
+}
+
+[data-glass="true"] .notif-bar {
+  border-top: 0;
+  border-radius: 0 0 26px 26px;
+}
+
+[data-glass="true"] .notif-bar.expanded {
+  background: rgba(233, 238, 245, 0.74);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 0;
+  border-radius: 0;
+}
+
+[data-theme="dark"][data-glass="true"] .notif-bar.expanded {
+  background: rgba(7, 10, 16, 0.76);
+}
+
+[data-glass="true"] .notif-toast {
+  border-radius: 26px;
+}
+
+/* Вторичные кнопки, стрелки, бейджи, теги */
+[data-glass="true"] .ghost-btn,
+[data-glass="true"] .icon-nav-btn {
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  box-shadow: var(--glass-specular);
+}
+
+[data-glass="true"] .ghost-btn:hover:not(:disabled),
+[data-glass="true"] .icon-nav-btn:hover:not(:disabled) {
+  border-color: var(--glass-accent-border);
+}
+
+[data-glass="true"] .notif-empty,
+[data-glass="true"] .notif-pill-btn.subtle {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+[data-theme="dark"][data-glass="true"] .notif-empty,
+[data-theme="dark"][data-glass="true"] .notif-pill-btn.subtle {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+}
+
+[data-glass="true"] .tag {
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+[data-glass="true"] .tag.accent,
+[data-glass="true"] .notif-circle-icon.accent,
+[data-glass="true"] .notif-important-badge {
+  background: var(--glass-accent-soft);
+  border: 1px solid var(--glass-accent-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Акцентные кнопки и активный день */
+[data-glass="true"] .primary-btn,
+[data-glass="true"] .notif-pill-btn:not(.subtle) {
+  border-radius: 999px;
+  background: var(--glass-accent-bg);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -2px 1px rgba(0, 0, 0, 0.1), 0 6px 18px rgba(0, 122, 255, 0.26);
+  border-bottom: 0;
+}
+
+[data-glass="true"] .day-slider {
+  border-radius: 14px;
+  background: var(--glass-accent-bg);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 122, 255, 0.28);
+  border-bottom: 0;
+}
+
+[data-glass="true"] .day-btn {
+  border-radius: 14px;
+}
+
+[data-glass="true"] .day-btn.today:not(.active) {
+  border-radius: 14px;
+  background: var(--glass-accent-soft);
+  border-color: var(--glass-accent-border);
+}
+
+[data-glass="true"] .badge.changed,
+[data-glass="true"] .notif-circle-icon.warning {
+  background: rgba(255, 159, 10, 0.14);
+}
+
+[data-glass="true"] .badge.conflict {
+  background: rgba(255, 69, 58, 0.14);
+  border: 1px solid rgba(255, 69, 58, 0.28);
+}
+
+/* Карточки уведомлений */
+[data-glass="true"] .notif-card {
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--glass-edge-lo);
+  box-shadow: var(--glass-specular), var(--shadow);
+}
+
+[data-glass="true"] .notif-circle-icon {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Сегментированные переключатели и свитч как в iOS */
+[data-glass="true"] .segmented {
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"][data-glass="true"] .segmented {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+[data-glass="true"] .seg-slider {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 8px rgba(15, 23, 42, 0.09);
+}
+
+[data-theme="dark"][data-glass="true"] .seg-slider {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 10px rgba(0, 0, 0, 0.32);
+}
+
+[data-glass="true"] .switch {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dark"][data-glass="true"] .switch {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+[data-glass="true"] .switch.on {
+  background: var(--glass-accent-bg);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42);
+  border-bottom: 1px solid #ffffff00;
+}
+
+[data-glass="true"] .switch-thumb {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 5px rgba(0, 0, 0, 0.22);
+}
+
+/* Поля ввода и список групп/преподавателей */
+[data-glass="true"] .input {
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+[data-glass="true"] .option-list {
+  border-radius: 16px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"][data-glass="true"] .input,
+[data-theme="dark"][data-glass="true"] .option-list {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+[data-glass="true"] .input:focus {
+  border-color: var(--glass-accent-border);
+  box-shadow: 0 0 0 3.5px var(--glass-accent-soft);
+}
+
+[data-glass="true"] .option-item {
+  border-bottom-color: var(--glass-hairline);
+}
+
+[data-glass="true"] .option-item.selected {
+  background: var(--glass-accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+[data-glass="true"] .lesson-card:hover {
+  border-color: var(--glass-accent-border);
+}
+
+[data-glass="true"] .skeleton {
+  opacity: 0.72;
+  border: 0;
+  box-shadow: none;
+}
+
+[data-glass="true"] .bottom-nav-btn:hover:not(.active) {
+  background: none;
 }
