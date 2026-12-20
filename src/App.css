@@ -646,6 +646,10 @@ textarea {
   cursor: not-allowed;
 }
 
+.onboarding-card .primary-btn {
+    margin-top: 16px;
+}
+
 .setting-row .primary-btn {
   margin: 0;
   padding: 8px 13px;
