@@ -1499,7 +1499,7 @@ export default function App() {
         </div>
 
         {/* Хвостик для перетягивания — едет по нижнему краю блока */}
-        <span
+        <button
           className="notif-bar-handle"
           style={{ opacity: notifOpen ? 0 : 0.22 }}
           aria-hidden="true"
