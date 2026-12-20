@@ -1505,18 +1505,18 @@ button:not(:disabled) {
 [data-glass="true"] .notif-toast,
 [data-glass="true"] .notif-close-btn {
   background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-specular), var(--glass-shadow);
 }
 
 [data-glass="true"] .bottom-nav {
-  transition: backdrop-filter 0.5s var(--ease), -webkit-backdrop-filter 0.5s var(--ease);
+  transition: -webkit-backdrop-filter 0.5s var(--ease), backdrop-filter 0.5s var(--ease);
 }
 
 [data-glass="true"] .bottom-nav.is-dragging {
-  backdrop-filter: var(--glass-blur-dragging) !important;
   -webkit-backdrop-filter: var(--glass-blur-dragging) !important;
+  backdrop-filter: var(--glass-blur-dragging) !important;
 }
 
 [data-glass="true"] .notif-close-btn {
@@ -1672,8 +1672,8 @@ button:not(:disabled) {
 
 [data-glass="true"] .notif-bar.expanded {
   background: rgba(233, 238, 245, 0.74);
-  backdrop-filter: blur(32px) saturate(190%);
   -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
   border: 0;
   border-radius: 0;
 }
