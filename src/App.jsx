@@ -1338,6 +1338,38 @@ export default function App() {
     );
   }
 
+  const SELF_STUDY_RE = /(?:^|[\s(/,])с\s*[./]\s*р\.?(?:$|[\s)/,])|самостоятельн/i;
+
+  function isSelfStudyLesson(lesson) {
+    const text = `${lesson?.room || ""} ${lesson?.note || ""} ${lesson?.subject || ""}`;
+    return SELF_STUDY_RE.test(text);
+  }
+  
+  function getFirstPairNumber(pairStr) {
+    const s = String(pairStr || "");
+    // Игнорируем строки времени вроде "8.30-9.15" или "8:30-9:15"
+    if (/[:.]/.test(s)) return null;
+    const m = s.match(/\d+/);
+    return m ? Number(m[0]) : null;
+  }
+  
+  function getEffectiveStartPair(day) {
+    const lessons = Array.isArray(day?.lessons) ? day.lessons : [];
+    if (!lessons.length) return day?.start_pair ?? null;
+  
+    const onsiteNums = lessons
+      .filter((l) => !isSelfStudyLesson(l))
+      .map((l) => getFirstPairNumber(l.pair))
+      .filter((n) => n !== null && n >= 1);
+  
+    if (onsiteNums.length > 0) {
+      const first = Math.min(...onsiteNums);
+      return first > 1 ? first : null;
+    }
+  
+    return null;
+  }
+
   const START_PAIR_NOTE_RE = /^(?:занятия\s+)?с[о]?\s*\d+\s*(?:-?[йя])?\s*пар[ыа]?$/i;
 
   const currentDay = scheduleByDate[activeDate] || null;
