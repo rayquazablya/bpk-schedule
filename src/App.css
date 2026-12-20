@@ -1210,6 +1210,10 @@ button:not(:disabled) {
   transition: opacity 0.28s ease;
 }
 
+.notif-bar.dragging .notif-bar-content {
+    overflow-y: hidden;
+}
+
 .notif-bar-content::before {
   content: "";
   position: absolute;
