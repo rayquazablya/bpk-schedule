@@ -270,6 +270,10 @@ textarea {
   cursor: pointer;
 }
 
+.ghost-btn {
+  min-width: fit-content;
+}
+
 .ghost-btn:hover:not(:disabled) {
   border-color: var(--accent);
 }
@@ -397,6 +401,18 @@ textarea {
   color: var(--text);
   white-space: nowrap;
 }
+
+.badge.exam {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+[data-glass="true"] .badge.exam {
+  background: rgba(255, 69, 58, 0.16);
+}
+
 
 .badge.changed {
   background: var(--warn-bg);
@@ -622,6 +638,7 @@ textarea {
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
+  min-width: fit-content;
 }
 
 .primary-btn:disabled {
@@ -645,7 +662,6 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .setting-row h3 {
@@ -681,10 +697,31 @@ textarea {
   gap: 12px;
 }
 
+.info-row.new-func {
+  position: relative;
+}
+
+.info-row.new-func h3::before {
+  content: "New";
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+[data-glass="true"] .info-row.new-func h3::before {
+  border-radius: 999px;
+}
+
 .info-row h3 {
   margin: 0;
   font-size: 15px;
   color: var(--text);
+  flex-wrap: wrap;
+  display: flex;
+  gap: 5px;
 }
 
 .info-row h3 a {
@@ -888,7 +925,6 @@ button:not(:disabled) {
 
 .bottom-nav-btn:hover:not(.active) {
   color: var(--text);
-  background: var(--surface-subtle);
 }
 
 .bottom-nav-btn svg {

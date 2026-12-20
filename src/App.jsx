@@ -38,6 +38,22 @@ function pluralPairs(n) {
   return "пар";
 }
 
+function isExamText(day) {
+  const notesText = Array.isArray(day?.notes) ? day.notes.join(" ") : day?.notes;
+  return /экзамен/i.test(
+    [
+      notesText,
+      day?.building,
+      ...(day?.lessons || []).map((l) => {
+        const lNotes = Array.isArray(l.notes) ? l.notes.join(" ") : l.notes;
+        return `${l.subject || ""} ${lNotes || ""} ${l.type || ""}`;
+      }),
+    ]
+      .filter(Boolean)
+      .join(" ")
+  );
+}
+
 function getTodayISO() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
@@ -98,6 +114,14 @@ function formatTime(isoStr) {
 
 function loadProfile() {
   try {
+    const params = new URLSearchParams(window.location.search);
+    const urlRole = params.get("role");
+    const urlTarget = params.get("target")?.trim();
+    if ((urlRole === "student" || urlRole === "teacher") && urlTarget) {
+      const next = { role: urlRole, target: urlTarget };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+      return next;
+    }
     return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
   } catch {
     return null;
@@ -661,29 +685,44 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.role, profile?.target]);
 
-  // Актуальные уведомления об изменениях расписания для выбранного профиля
+  // Актуальные уведомления: и появление нового расписания, и его изменения
   const scheduleUpdates = useMemo(() => {
     if (!profile?.target) return [];
     return Object.values(scheduleByDate)
-      .filter((day) => day && day.is_changed)
+      .filter((day) => day && (day.is_changed || day.date >= todayISO))
       .sort((a, b) => {
         const ta = a.changed_at || a.date || "";
         const tb = b.changed_at || b.date || "";
         return tb.localeCompare(ta);
       })
       .map((day) => {
-        const timeStr = day.changed_at ? ` в ${formatTime(day.changed_at)}` : "";
         const dateLabel = formatISODateShort(day.date);
         const count = countPairs(day.lessons || []);
+        const pairsText = `${count} ${pluralPairs(count)}`;
+        const examSuffix = isExamText(day) ? " · ЭКЗАМЕН" : "";
+
+        if (day.is_changed) {
+          const timeStr = day.changed_at ? ` в ${formatTime(day.changed_at)}` : "";
+          return {
+            id: `sch:${profile.role}:${profile.target}:${day.date}:chg:${day.changed_at || "1"}`,
+            date: day.date,
+            isNew: false,
+            title: `Обновилось расписание на ${dateLabel}`,
+            subtitle: `Изменено${timeStr} · ${pairsText}${examSuffix}`,
+            hasConflict: Boolean(day.has_conflict),
+          };
+        }
+
         return {
-          id: `sch:${profile.role}:${profile.target}:${day.date}:${day.changed_at || "1"}`,
+          id: `sch:${profile.role}:${profile.target}:${day.date}:new`,
           date: day.date,
-          title: `Обновилось расписание на ${dateLabel}`,
-          subtitle: `Изменено${timeStr} · ${count} ${pluralPairs(count)}`,
+          isNew: true,
+          title: `Появилось расписание на ${dateLabel}`,
+          subtitle: `${pairsText}${examSuffix}`,
           hasConflict: Boolean(day.has_conflict),
         };
       });
-  }, [scheduleByDate, profile?.role, profile?.target]);
+  }, [scheduleByDate, profile?.role, profile?.target, todayISO]);
 
   const normalizedNews = useMemo(
     () =>
@@ -776,7 +815,7 @@ export default function App() {
   };
 
   const handleToastPointerMove = (e) => {
-  const st = toastDragRef.current;
+    const st = toastDragRef.current;
     if (!st.active || e.pointerId !== st.pointerId) return;
     const dy = e.clientY - st.y;
     // Вверх едет 1-в-1 за пальцем, вниз — с резиновым сопротивлением
@@ -785,7 +824,7 @@ export default function App() {
   };
 
   const handleToastPointerEnd = (e) => {
-  const st = toastDragRef.current;
+    const st = toastDragRef.current;
     if (!st.active || e.pointerId !== st.pointerId) return;
     st.active = false;
 
@@ -806,7 +845,6 @@ export default function App() {
     setToastDragY(null);
     toastTimerRef.current = setTimeout(() => setToastVisible(false), 4000);
   };
-
 
   const triggerTestToast = () => {
     const sampleDate = Object.keys(scheduleByDate).sort().pop() || todayISO;
@@ -1281,6 +1319,16 @@ export default function App() {
   }
 
   const currentDay = scheduleByDate[activeDate] || null;
+  const currentDayIsExam = currentDay ? isExamText(currentDay) : false;
+  const currentDayNotes = Array.isArray(currentDay?.notes)
+    ? currentDay.notes
+        .map((n) => String(n || "").trim())
+        .filter((n) => n && !/^экзамен$/i.test(n))
+        .join(" · ")
+    : typeof currentDay?.notes === "string"
+    ? currentDay.notes.trim()
+    : "";
+
   const activeDayIndex = weekDays.findIndex((d) => d.iso === activeDate);
   const weekRangeLabel = `${formatShort(weekStart)} — ${formatShort(addDays(weekStart, 5))}`;
 
@@ -1570,9 +1618,13 @@ export default function App() {
                 <>
                   <div className="day-meta">
                     <div className="badges">
+                      {currentDayIsExam && <span className="badge exam">ЭКЗАМЕН</span>}
                       {currentDay.building && <span className="badge">{currentDay.building}</span>}
                       {currentDay.start_pair && (
                         <span className="badge">с {currentDay.start_pair}-й пары</span>
+                      )}
+                      {currentDayNotes && !/^экзамен$/i.test(currentDayNotes) && (
+                        <span className="badge">{currentDayNotes}</span>
                       )}
                       {currentDay.is_changed && (
                         <span className="badge changed">
@@ -1693,7 +1745,7 @@ export default function App() {
 
               <div className="divider" />
 
-              <div className="info-row">
+              <div className="info-row new-func">
                 <div>
                   <h3>Уведомления в Telegram</h3>
                   <p className="muted-sm">
@@ -1707,7 +1759,6 @@ export default function App() {
                 >
                   Открыть
                 </button>
-
               </div>
 
               <div className="divider" />
@@ -1722,8 +1773,9 @@ export default function App() {
                 >
                   {isInstalled ? "Уже на гл. экране" : "Добавить"}
                 </button>
+              </div>
 
-                {showIosGuide && !isInstalled && (
+              {showIosGuide && !isInstalled && (
                   <p className="install-hint fade-in">
                     {isInAppBrowser ? (
                       <>
@@ -1740,8 +1792,7 @@ export default function App() {
                       </>
                     )}
                   </p>
-                )}
-              </div>
+              )}
 
               {SHOW_TEST_TOAST_BTN && (
                 <>
