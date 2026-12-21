@@ -1147,7 +1147,7 @@ button:not(:disabled) {
   inset: 0 0 10px 0;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 5px;
   padding: 0 15px;
   transition: opacity 0.2s ease;
   justify-self: center;
@@ -1163,13 +1163,13 @@ button:not(:disabled) {
   justify-content: center;
   opacity: 0.72;
   flex-shrink: 0;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .notif-bar-text {
   flex: 1;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   opacity: 0.88;
   white-space: nowrap;
@@ -1185,6 +1185,7 @@ button:not(:disabled) {
   flex-shrink: 0;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
   margin-top: 3px;
+  margin-left: 3px;
 }
 
 /* Хвостик внизу самого блока */
